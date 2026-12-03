@@ -102,10 +102,25 @@ function textOrNull(v) {
   return s === "" || s === "-" ? null : s;
 }
 
+// Columnas de la Base de Datos que se buscan por su título (fila 3): así no importa en qué columna estén.
+var COLS_EXTRA = { cat: /^Categor/i, ga: /^Arancel usado/i, ice: /^ICE usado/i, cont: /^Camiones por contenedor/i };
+function colsExtra(base) {
+  var out = {};
+  for (var c = 17; c <= 80; c++) {
+    var h = cell(base, 3, c); if (h === null) continue;
+    Object.keys(COLS_EXTRA).forEach(function (k) { if (!out[k] && COLS_EXTRA[k].test(String(h).trim())) out[k] = c; });
+  }
+  return out;
+}
+function numOrNull(v) { return typeof v === "number" && isFinite(v) ? v : null; }
+// ¿Va a la web? Debe decir "Sí" en "Incluir en catálogo". Los diésel todavía no: la web no sabe mostrarlos.
+function noPublicable(base, r) { return ["BEV", "PHEV", "Gasolina"].indexOf(textOrNull(cell(base, r, 7))) < 0; }
+function sePublica(base, r) { return isYes(cell(base, r, 16)) && !noPublicable(base, r); }
+
 // Construye el catálogo público a partir de las hojas del Excel.
 // base = "Base de Datos", lista = "Lista de Precios", ficha = "Ficha Técnica"
 function buildCatalog(base, lista, ficha) {
-  var modelos = [], errores = [];
+  var modelos = [], errores = [], X = colsExtra(base);
   // Columna opcional "Mostrar precio en web" (se busca por su título en la fila 3). Vacío = Sí.
   var colMostrar = null;
   for (var c = 1; c <= 60; c++) {
@@ -113,7 +128,7 @@ function buildCatalog(base, lista, ficha) {
     if (h !== null && /mostrar\s+precio/i.test(String(h))) { colMostrar = c; break; }
   }
   for (var r = 4; cell(base, r, 1) !== null; r++) {
-    if (!isYes(cell(base, r, 16))) continue;
+    if (!sePublica(base, r)) continue;
     var marca = textOrNull(cell(base, r, 2)), modelo = textOrNull(cell(base, r, 3)), version = textOrNull(cell(base, r, 4));
     var nombre = [marca, modelo, version].filter(Boolean).join(" ");
     // Verifica que la fila de la Lista de Precios corresponda al mismo vehículo
@@ -140,6 +155,9 @@ function buildCatalog(base, lista, ficha) {
       anio: textOrNull(cell(base, r, 5)),
       tec: textOrNull(cell(base, r, 7)),
       tipo: textOrNull(cell(base, r, 8)),
+      cat: X.cat ? textOrNull(cell(base, r, X.cat)) : null,
+      ga: X.ga ? numOrNull(cell(base, r, X.ga)) : null, ice: X.ice ? numOrNull(cell(base, r, X.ice)) : null,
+      cont: X.cont ? numOrNull(cell(base, r, X.cont)) : null,
       autonomia: typeof aut === "number" ? aut : null,
       colores: colores || "Consultar colores disponibles",
       precio: mostrarPrecio ? Math.round(precio) : null,
@@ -243,13 +261,13 @@ function buildParam(par) {
 }
 
 function buildDetalle(base, calc, comis) {
-  var desglose = {}, comisiones = {}, errores = [];
+  var desglose = {}, comisiones = {}, errores = [], X = colsExtra(base);
   var filaCalc = {}, filaCom = {};
   for (var r = 5; r <= 400; r++) { var a = cell(calc, r, 1); if (a !== null) filaCalc[String(a)] = r; }
   for (var r2 = 4; r2 <= 400; r2++) { var b = cell(comis, r2, 1); if (b !== null) filaCom[String(b)] = r2; }
   var n2 = function (v) { return typeof v === "number" && isFinite(v) ? Math.round(v * 100) / 100 : 0; };
   for (var r3 = 4; cell(base, r3, 1) !== null; r3++) {
-    if (!isYes(cell(base, r3, 16))) continue;
+    if (!sePublica(base, r3)) continue;
     var id = String(cell(base, r3, 1));
     var nombre = [cell(base, r3, 2), cell(base, r3, 3), cell(base, r3, 4)].filter(Boolean).join(" ");
     var rc = filaCalc[id];
@@ -261,7 +279,9 @@ function buildDetalle(base, calc, comis) {
       tec: textOrNull(cell(base, r3, 7)) || "", cont: c(4),
       fob: fob, agente: c(13), flete: c(6), seguro: c(7), puerto: c(14), almIqq: c(15), descons: c(16),
       ibmetro: textOrNull(cell(base, r3, 7)) === "PHEV" ? c(17) : 0, cig: c(19), gestion: c(26), pagoExt: c(18),
-      tributos: c(12), ga: c(9), despachante: c(20), almAduana: c(21)
+      tributos: c(12), ga: c(9), despachante: c(20), almAduana: c(21),
+      cat: X.cat ? textOrNull(cell(base, r3, X.cat)) || "" : "",
+      gaR: X.ga ? numOrNull(cell(base, r3, X.ga)) : null, iceR: X.ice ? numOrNull(cell(base, r3, X.ice)) : null
     };
     var rm = filaCom[id];
     var com = rm ? cell(comis, rm, 5) : null;
@@ -286,7 +306,7 @@ export async function leerExcelPrivado(arrayBuffer) {
   const precios = {}, fob = {}, errores = [];
   let n = 0;
   for (let r = 4; cell(base, r, 1) !== null; r++) {
-    if (!isYes(cell(base, r, 16))) continue;
+    if (!sePublica(base, r)) continue;
     const id = String(cell(base, r, 1));
     const nombre = [cell(base, r, 2), cell(base, r, 3), cell(base, r, 4)].filter(Boolean).join(" ");
     if (textOrNull(cell(lista, r, 1)) !== textOrNull(cell(base, r, 2)) || textOrNull(cell(lista, r, 3)) !== textOrNull(cell(base, r, 4))) {

@@ -621,6 +621,7 @@ a:hover .ico-anim svg *,.ico-anim:hover svg *,div:hover > .ico-anim svg *{animat
       <button class="chip" data-f="Hatchback" aria-pressed="false">Hatchback</button>
       <button class="chip" data-f="Pickup" aria-pressed="false">Pickup</button>
       <button class="chip" data-f="PHEV" aria-pressed="false">Híbridos enchufables</button>
+      <button class="chip" data-f="CAMION" aria-pressed="false" id="chip-camion" hidden>Camiones</button>
       <input class="search" id="q" type="search" placeholder="Buscar marca o modelo" aria-label="Buscar marca o modelo">
     </div>
     <div class="count" id="count"></div>
@@ -686,10 +687,12 @@ a:hover .ico-anim svg *,.ico-anim:hover svg *,div:hover > .ico-anim svg *{animat
 // ===== Catálogo (datos del Excel) =====
 const WA="https://wa.me/59177006107?text=";
 const CAT=(window.VASCRUZ_CATALOGO&&window.VASCRUZ_CATALOGO.modelos)||[];
-const V=CAT.map(m=>[m.marca,[m.modelo,m.version].filter(Boolean).join(" "),m.anio,m.tec,m.tipo||"",m.autonomia,m.colores,m.precio,m.foto,m.id,!!(window.VASCRUZ_360||{})[m.marca+"|"+m.modelo],[(m.ficha||{}).bateria_destacado,(m.ficha||{}).potencia_destacado].filter(Boolean).join(" · ")+(m.tec==="Gasolina"?" gasolina":"")]).sort((a,b)=>(a[7]==null?1e12:a[7])-(b[7]==null?1e12:b[7]));
+const V=CAT.map(m=>[m.marca,[m.modelo,m.version].filter(Boolean).join(" "),m.anio,m.tec,m.tipo||"",m.autonomia,m.colores,m.precio,m.foto,m.id,!!(window.VASCRUZ_360||{})[m.marca+"|"+m.modelo],[(m.ficha||{}).bateria_destacado,(m.ficha||{}).potencia_destacado].filter(Boolean).join(" · ")+(m.tec==="Gasolina"?" gasolina":""),m.cat||""]).sort((a,b)=>(a[7]==null?1e12:a[7])-(b[7]==null?1e12:b[7]));
 const fmt=n=>"USD "+n.toLocaleString("de-DE");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let f="all",marca="";
+// El filtro "Camiones" aparece solo si hay camiones publicados en el Excel
+if(CAT.some(m=>m.cat==="Camión"))document.getElementById("chip-camion").hidden=false;
 // Unidades en tránsito por modelo (para marcarlas en el catálogo y en la portada)
 const TR={};(window.VASCRUZ_TRANSITO||[]).forEach(t=>{if(t.modelo_id!=null)TR[t.modelo_id]=(TR[t.modelo_id]||0)+(t.unidades||0)});
 // Marcas que hay en el Excel (se arman solas: si agrega o quita una marca, aparece o desaparece aquí)
@@ -703,15 +706,15 @@ const TR={};(window.VASCRUZ_TRANSITO||[]).forEach(t=>{if(t.modelo_id!=null)TR[t.
 })();
 function render(){
   const q=document.getElementById("q").value.trim().toLowerCase();
-  const rows=V.filter(v=>{if(marca&&v[0]!==marca)return false;const okF=f==="all"||(f==="PHEV"?v[3]==="PHEV":v[4].startsWith(f));const okQ=!q||(v[0]+" "+v[1]).toLowerCase().includes(q);return okF&&okQ;});
+  const rows=V.filter(v=>{if(marca&&v[0]!==marca)return false;const okF=f==="all"||(f==="PHEV"?v[3]==="PHEV":f==="CAMION"?v[12]==="Camión":v[12]!=="Camión"&&v[4].startsWith(f));const okQ=!q||(v[0]+" "+v[1]).toLowerCase().includes(q);return okF&&okQ;});
   document.getElementById("count").textContent=rows.length+(rows.length===1?" modelo":" modelos")+(marca?" de "+marca:"");
   document.getElementById("grid").innerHTML=rows.length?rows.map(v=>{
-    const name=v[0]+" "+v[1]+" ("+v[2]+")";
+    const name=v[0]+" "+v[1]+(v[2]?" ("+v[2]+")":"");
     const msg=encodeURIComponent("Hola Vascruz, quisiera una cotización del "+name+".");
     return `<article class="card">
       <a class="photo" href="modelo.html?id=${v[9]}" aria-label="Ver ficha del ${esc(v[0]+" "+v[1])}">${v[8]?`<img src="${esc(v[8])}" alt="${esc(v[0]+" "+v[1])}" loading="lazy" width="720" height="540">`:""}${v[10]?`<span class="b360">360°</span>`:""}${TR[v[9]]?`<span class="b-transito">🚢 ${TR[v[9]]} en tránsito</span>`:""}</a>
       <div class="cuerpo">
-      <div class="card-top"><span class="make">${esc(v[0])} · ${v[2]}</span><span class="tag">${v[3]==="PHEV"?"Híbrido enchufable":v[3]==="Gasolina"?"Gasolina":"100% eléctrico"}</span></div>
+      <div class="card-top"><span class="make">${esc(v[0])}${v[2]?" · "+esc(v[2]):""}</span><span class="tag">${v[3]==="PHEV"?"Híbrido enchufable":v[3]==="Gasolina"?"Gasolina":"100% eléctrico"}</span></div>
       <h3><a href="modelo.html?id=${v[9]}">${esc(v[1])}</a></h3>
       <dl class="specs"><div><dt>Carrocería</dt><dd>${esc(v[4])}</dd></div>${v[3]==="Gasolina"?`<div><dt>Motor</dt><dd>${esc(v[11]||"Consultar")}</dd></div>`:`<div><dt>Autonomía eléctrica</dt><dd>${v[5]?v[5]+" km":"Consultar"}</dd></div>`}</dl>
       <p class="colors">${esc(v[6])}</p>

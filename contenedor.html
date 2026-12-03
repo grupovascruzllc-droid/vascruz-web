@@ -124,7 +124,7 @@ try {
     ["Gestión y servicio de importación", "gestion"],
     ...(hay("descuento") ? [["Descuento", "descuento"]] : []),
   ];
-  const tribTxt = (l) => l.ga_pct ? `Tributos aduaneros (arancel ${Math.round(l.ga_pct * 100)}% + IVA 14,94%)` : "Tributos aduaneros (IVA 14,94%, sin arancel ni ICE)";
+  const tribTxt = (l) => l.ga_pct || l.ice ? `Tributos aduaneros (arancel ${Math.round((l.ga_pct || 0) * 100)}%${l.ice ? " + ICE" : ""} + IVA 14,94%)` : "Tributos aduaneros (IVA 14,94%, sin arancel ni ICE)";
   const tribIgual = L.every(l => tribTxt(l) === tribTxt(L[0]));
   const desglose = `<h3>Desglose por vehículo (USD por unidad)</h3>
     <div class="tbl"><table class="det"><thead><tr><th>Concepto</th>${L.map(l => `<th>${esc(l.nombre)}</th>`).join("")}</tr></thead><tbody>

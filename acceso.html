@@ -600,11 +600,14 @@ $("#ver-det").onclick = () => {
 const CT = { lineas: [], g: null };
 function ctParam() { return (PRECIOS && PRECIOS.param) || (DETALLE && DETALLE.param) || null; }
 // Datos del vehículo: los asesores los leen del desglose; los socios, de su lista FOB y del catálogo.
+// Arancel, ICE, categoría y capacidad vienen de la Base de Datos del Excel (los camiones tienen los suyos).
 function ctDato(id) {
-  const d = DETALLE && DETALLE.desglose && DETALLE.desglose[id];
-  if (d) return { fob: d.fob, tec: d.tec };
-  const m = catById[id], f = FOB && FOB.fob && FOB.fob[id];
-  return f && m ? { fob: f, tec: m.tec } : null;
+  const d = DETALLE && DETALLE.desglose && DETALLE.desglose[id], m = catById[id];
+  const extra = (x) => ({ gaR: typeof x.gaR === "number" ? x.gaR : null, iceR: typeof x.iceR === "number" ? x.iceR : null,
+    cat: x.cat || (m && m.cat) || "", cont: x.cont || (m && m.cont) || null });
+  if (d) return { fob: d.fob, tec: d.tec, ...extra(d) };
+  const f = FOB && FOB.fob && FOB.fob[id];
+  return f && m ? { fob: f, tec: m.tec, ...extra({ gaR: m.ga, iceR: m.ice, cont: m.cont }) } : null;
 }
 function ctGastosIniciales() {
   const P = ctParam();
@@ -668,12 +671,24 @@ function ctCalculo() {
   const U = lineas.reduce((a, l) => a + Number(l.cant), 0);
   if (!U) return { U: 0, filas: [], total: 0 };
   const fleteU = g.flete / U, logU = g.logistica / U, red = P.redondeo || 10;
+  // Camiones: entran los que indica el Excel por contenedor (ej. 2). Si no entran todos, o faltan sus impuestos, no hay precio.
+  const avisos = [];
+  let ocupa = 0, hayCamion = false;
+  for (const l of lineas) {
+    const d = ctDato(l.id), m = catById[l.id], nom = m ? nombreAuto(m) : "";
+    if (d.cat !== "Camión") continue;
+    hayCamion = true;
+    if (!(d.cont > 0)) avisos.push(nom + ": no entra en contenedor.");
+    else ocupa += Number(l.cant) / d.cont;
+    if (d.gaR === null || d.iceR === null) avisos.push(nom + ": falta su arancel o ICE en el Excel.");
+  }
+  if (hayCamion && ocupa > 1.000001) avisos.push("No entran todos en un contenedor (ocupan el " + Math.round(ocupa * 100) + "%).");
   const filas = lineas.map(l => {
     const d = ctDato(l.id), m = catById[l.id], tec = d.tec;
     const fob = Number(l.fob) > 0 ? Number(l.fob) : d.fob;
     const base = fob + (fleteU + g.cig) * P.pctTransp + g.seguro;
-    const gaR = tec === "PHEV" ? P.gaPHEV : tec === "Gasolina" ? P.gaGas : P.gaBEV;
-    const iceR = tec === "PHEV" ? P.icePHEV : tec === "Gasolina" ? P.iceGas : P.iceBEV;
+    const gaR = d.gaR !== null ? d.gaR : tec === "PHEV" ? P.gaPHEV : tec === "Gasolina" ? P.gaGas : P.gaBEV;
+    const iceR = d.iceR !== null ? d.iceR : tec === "PHEV" ? P.icePHEV : tec === "Gasolina" ? P.iceGas : P.iceBEV;
     const ga = base * gaR, ice = (base + ga) * iceR, iva = (base + ga + ice) * P.iva, trib = ga + ice + iva;
     const gestion = g.vascruz + g.asesor;
     const sin = fob + fleteU + logU + g.seguro + g.cig + g.otros + trib + gestion - g.descuento;
@@ -685,15 +700,16 @@ function ctCalculo() {
       precio, total: precio * Number(l.cant), utilidad: (precio - (sin + g.descuento - g.vascruz)) * Number(l.cant) };
   });
   const total = filas.reduce((a, f) => a + f.total, 0);
-  return { U, filas, total, fleteU, logU };
+  return { U, filas, total, fleteU, logU, avisos, ocupa: hayCamion ? ocupa : null };
 }
 function ctCalcular() {
   const c = ctCalculo(), box = $("#ct-res");
   for (const [k] of CT_GASTOS) { const el = $("#ctpv-" + k); if (!el) continue;
     el.textContent = !c.U ? "—" : k === "flete" ? usd(c.fleteU) : k === "logistica" ? usd(c.logU) : (k === "descuento" && CT.g[k] ? "-" : "") + usd(CT.g[k]); }
   if (!c.U) { box.innerHTML = `<p class="muted" style="margin:0">Elija al menos un vehículo y su cantidad.</p>`; return; }
+  if (c.avisos.length) { box.innerHTML = `<h2 style="margin:0 0 6px;color:#a3261b">Sin precio todavía</h2><p style="margin:0">${c.avisos.map(esc).join("<br>")}</p>`; return; }
   const pg = pagos(c.total), uti = c.filas.reduce((a, f) => a + f.utilidad, 0);
-  box.innerHTML = `<div class="secthead" style="margin-bottom:6px"><div><div class="eyebrow">Resultado · ${c.U} ${c.U === 1 ? "vehículo" : "vehículos"} en el contenedor</div>
+  box.innerHTML = `<div class="secthead" style="margin-bottom:6px"><div><div class="eyebrow">Resultado · ${c.U} ${c.U === 1 ? "vehículo" : "vehículos"} en el contenedor${c.ocupa !== null ? " · ocupan el " + Math.round(c.ocupa * 100) + "%" : ""}</div>
       <h2 style="margin-top:4px">Total contenedor puesto en Santa Cruz: ${usd(c.total)}</h2></div></div>
     <div class="tbl"><table><thead><tr><th>Vehículo</th><th class="num">FOB</th><th class="num">Flete</th><th class="num">Logística Iquique</th><th class="num">Seguro</th><th class="num">Cigüeña</th><th class="num">Otros</th><th class="num">Tributos</th><th class="num">Gestión</th><th class="num">Desc.</th><th class="num">Precio unitario</th><th class="num">Cant.</th><th class="num">Total</th></tr></thead><tbody>
       ${c.filas.map(f => `<tr><td><b>${esc(f.nombre)}</b><br><span class="muted">Base CIF ${usd(f.base)} · arancel ${Math.round(f.ga_pct * 100)}%</span></td><td class="num">${usd(f.fob)}</td><td class="num">${usd(f.flete)}</td><td class="num">${usd(f.logistica)}</td><td class="num">${usd(f.seguro)}</td><td class="num">${usd(f.cig)}</td><td class="num">${usd(f.otros)}</td><td class="num">${usd(f.tributos)}</td><td class="num">${usd(f.gestion)}</td><td class="num">${f.descuento ? "-" + usd(f.descuento) : "—"}</td><td class="num"><b>${usd(f.precio)}</b></td><td class="num">${f.cant}</td><td class="num"><b>${usd(f.total)}</b></td></tr>`).join("")}
@@ -705,6 +721,7 @@ $("#f-ct").onsubmit = (e) => { e.preventDefault(); const b = e.target.querySelec
   const c = ctCalculo(); const cliente = $("#ct-cliente").value.trim();
   if (!c.U) return msg(mm, "Elija al menos un vehículo y su cantidad.", "err");
   if (!cliente) return msg(mm, "Escriba el nombre del cliente.", "err");
+  if (c.avisos.length) return msg(mm, c.avisos.join(" "), "err");
   busy(b, async () => {
     try {
       msg(mm, "", "");
@@ -1113,7 +1130,7 @@ $("#xls").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return; const out = $("#xls-res");
   out.innerHTML = `<div class="msg info">Leyendo ${esc(f.name)}…</div>`;
   try {
-    const { leerExcelPrivado } = await import("./xlsx-lector.js?v=4");
+    const { leerExcelPrivado } = await import("./xlsx-lector.js?v=5");
     const r = await leerExcelPrivado(await f.arrayBuffer());
     if (r.errores.length) { out.innerHTML = `<div class="msg err">Revise el Excel (no se guardó nada):<br>${r.errores.map(esc).join("<br>")}<br>Si acaba de cambiar precios, abra el Excel, guárdelo y vuelva a intentar.</div>`; return; }
     if (!r.n) { out.innerHTML = `<div class="msg err">No hay vehículos con "Sí" en "Incluir en catálogo".</div>`; return; }
