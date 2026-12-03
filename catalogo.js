@@ -1,6 +1,6 @@
 // Generado automáticamente desde el Excel de Vascruz con "Actualizar web". No editar a mano.
 window.VASCRUZ_CATALOGO = {
- "actualizado": "2026-12-03T00:34:18Z",
+ "actualizado": "2026-12-03T00:55:22Z",
  "modelos": [
   {
    "id": 1,
@@ -790,6 +790,6 @@ window.VASCRUZ_CATALOGO = {
   "28_Toyota_BZ5.jpg": "def6c6186220c7c19876118e21397c16fb145aef",
   "29_ZNA_Z11A.jpg": "b1baac9ad048cf2e30e55aa3f84d752c2c0f7416",
   "30_ZNA_Z22A.jpg": "b1baac9ad048cf2e30e55aa3f84d752c2c0f7416",
-  "31_FOTON_Aumark.jpg": "3348ba8456c2b73d5173db3d1a75b8aa7933c861"
+  "31_FOTON_Aumark.jpg": "3660bf43a3a9d6bc884d8b993f8b64ecbf1762e0"
  }
 };
