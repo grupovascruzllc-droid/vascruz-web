@@ -7,6 +7,8 @@ export const usd2 = (n) => "USD " + Number(n || 0).toLocaleString("es-BO", { min
 export function filasDetalle(d) {
   const phev = d.tec === "PHEV";
   const pct = (x) => String(Math.round(x * 10000) / 100).replace(".", ",") + "%";
+  // Camión en RoRo: mismos montos que la hoja "Cotizador RoRo" del Excel (flete por m³, sin gastos de contenedor).
+  if (d.roro) return filasRoro(d, pct);
   const gastos = [
     ["Compra del vehículo en China (precio FOB)", "Origen China", d.fob],
     ["Agente de carga China / inspección", "Origen China", d.agente],
@@ -19,6 +21,38 @@ export function filasDetalle(d) {
     ["Transporte Iquique → Santa Cruz (cigüeña)", "Traslado", d.cig],
     ["Gestión y servicio de importación", "Vascruz", d.gestion],
   ];
+  const lineasTrib = lineasTributos(d, pct);
+  const tributos = [
+    ...lineasTrib,
+    ["Agencia despachante", "Aduana", d.despachante],
+    ["Almacenaje en aduana", "Aduana", d.almAduana],
+  ];
+  const subGastos = gastos.reduce((s, r) => s + (r[2] || 0), 0);
+  const totGastos = subGastos + (d.pagoExt || 0);
+  const subTrib = tributos.reduce((s, r) => s + (r[2] || 0), 0);
+  return { gastos, tributos, subGastos, totGastos, subTrib };
+}
+
+// Camión que viene en RoRo (no entra en contenedor): flete = m³ × tarifa; logística en Iquique, transporte terrestre y
+// otros gastos (agente China, almacenajes, despachante, aduana) como en la hoja "Cotizador RoRo"; sin comisión del 1%.
+function filasRoro(d, pct) {
+  const m3 = typeof d.m3 === "number" && d.m3 > 0 ? " (" + String(Math.round(d.m3 * 100) / 100).replace(".", ",") + " m³)" : "";
+  const gastos = [
+    ["Compra del vehículo en China (precio FOB)", "Origen China", d.fob],
+    ["Flete marítimo RoRo por volumen" + m3, "Embarque", d.flete],
+    ["Seguro internacional", "Embarque", d.seguro],
+    ["Gasto logístico en puerto Iquique", "Iquique", d.descons],
+    ["Transporte terrestre Iquique → Santa Cruz", "Traslado", d.cig],
+    ["Otros gastos (agente China, almacenajes, despachante y aduana)", "Varios", d.despachante],
+    ["Gestión y servicio de importación", "Vascruz", d.gestion],
+  ];
+  const tributos = lineasTributos(d, pct);
+  const subGastos = gastos.reduce((s, r) => s + (r[2] || 0), 0);
+  const subTrib = tributos.reduce((s, r) => s + (r[2] || 0), 0);
+  return { gastos, tributos, subGastos, totGastos: subGastos, subTrib, roro: true };
+}
+
+function lineasTributos(d, pct) {
   // Cada tributo en su línea, solo los que se pagan; la suma es exactamente el total de tributos del Excel.
   // Montos separados del Excel (desde dic-2026); si la cotización es anterior y solo trae el total y las tasas,
   // se separa con la fórmula de la aduana: total = CIF × ((1+GA)(1+ICE)(1+IVA) − 1).
@@ -36,20 +70,11 @@ export function filasDetalle(d) {
     const ga = r2(b * d.gaR), ice = r2((b + b * d.gaR) * d.iceR);
     t = { ga, ice, iva: r2(d.tributos - ga - ice), tGA: d.gaR, tICE: d.iceR };
   }
-  const lineasTrib = t ? [
+  return t ? [
     ...(t.ga > 0 ? [["Gravamen arancelario " + pct(t.tGA) + " (sobre el valor CIF)", "Aduana", t.ga]] : []),
     ...(t.ice > 0 ? [["ICE " + pct(t.tICE) + " (sobre CIF + arancel)", "Aduana", t.ice]] : []),
     ["IVA importación 14,94%" + (t.ga > 0 || t.ice > 0 ? " (sobre CIF + arancel" + (t.ice > 0 ? " + ICE)" : ")") : " (sin arancel ni ICE)"), "Aduana", t.iva],
   ] : [["Tributos aduaneros (arancel, ICE e IVA según corresponda)", "Aduana", d.tributos]];
-  const tributos = [
-    ...lineasTrib,
-    ["Agencia despachante", "Aduana", d.despachante],
-    ["Almacenaje en aduana", "Aduana", d.almAduana],
-  ];
-  const subGastos = gastos.reduce((s, r) => s + (r[2] || 0), 0);
-  const totGastos = subGastos + (d.pagoExt || 0);
-  const subTrib = tributos.reduce((s, r) => s + (r[2] || 0), 0);
-  return { gastos, tributos, subGastos, totGastos, subTrib };
 }
 
 // Tabla HTML del detallado. pagos = [reserva, chasis, iquique]
@@ -63,13 +88,13 @@ export function tablaDetalle(d, precio, pagos) {
     <tbody>
       ${f.gastos.map((r, i) => fila(i + 1, r[0], r[1], r[2])).join("")}
       ${tot("Subtotal gastos de importación", f.subGastos)}
-      <tr><td></td><td>Comisión por pago al extranjero (1% sobre el subtotal)</td><td class="et">Pago exterior</td><td class="m">${usd2(d.pagoExt)}</td></tr>
-      ${tot("Total gastos de importación", f.totGastos, true)}
+      ${f.roro ? "" : `<tr><td></td><td>Comisión por pago al extranjero (1% sobre el subtotal)</td><td class="et">Pago exterior</td><td class="m">${usd2(d.pagoExt)}</td></tr>
+      ${tot("Total gastos de importación", f.totGastos, true)}`}
     </tbody>
-    <thead><tr><th class="n">N°</th><th>Pago de tributos y nacionalización — Aduana Bolivia</th><th class="et">Etapa</th><th class="m">Monto USD</th></tr></thead>
+    <thead><tr><th class="n">N°</th><th>${f.roro ? "Tributos aduaneros — Aduana Bolivia" : "Pago de tributos y nacionalización — Aduana Bolivia"}</th><th class="et">Etapa</th><th class="m">Monto USD</th></tr></thead>
     <tbody>
       ${f.tributos.map((r, i) => fila(i + 1, r[0], r[1], r[2])).join("")}
-      ${tot("Subtotal tributos y nacionalización", f.subTrib)}
+      ${tot(f.roro ? "Subtotal tributos" : "Subtotal tributos y nacionalización", f.subTrib)}
     </tbody>
     <tbody><tr class="gran"><td></td><td colspan="2">TOTAL VEHÍCULO PUESTO EN SANTA CRUZ (USD)</td><td class="m">${usd2(precio)}</td></tr></tbody>
   </table>

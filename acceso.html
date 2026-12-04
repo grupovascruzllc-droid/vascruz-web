@@ -396,7 +396,7 @@ import {
   serverTimestamp, usd, esc, nombreAuto, errorEs, crearCuenta, telWa,
   updatePassword, EmailAuthProvider, reauthenticateWithCredential, usuarioAEmail, esUsuarioCelular, usuarioVisible, claveSeisNumeros
 } from "./fb.js?v=5";
-import { tablaDetalle, CSS_DETALLE, usd2 } from "./detalle.js?v=5";
+import { tablaDetalle, CSS_DETALLE, usd2 } from "./detalle.js?v=6";
 import { iniciarPedidos, CSS_PEDIDOS } from "./pedidos.js?v=4";
 import { iniciarEEUU } from "./eeuu.js?v=5";
 document.head.insertAdjacentHTML("beforeend", `<style>${CSS_DETALLE}${CSS_PEDIDOS}</style>`);
@@ -598,7 +598,7 @@ function vistaDetalle() {
   if (!d) { box.innerHTML = `<p class="muted" style="margin:0">Este vehículo aún no tiene el desglose cargado. El administrador debe actualizar los precios desde el Excel.</p>`; return; }
   const p = PRECIOS.precios[m.id];
   box.innerHTML = `<div class="secthead" style="margin-bottom:0"><div><div class="eyebrow">Cotización detallada · uso del asesor</div>
-    <h2 style="margin-top:4px">${esc(nombreAuto(m))}</h2></div><span class="muted">${d.cont ? d.cont + " vehículos por contenedor" : ""}</span></div>
+    <h2 style="margin-top:4px">${esc(nombreAuto(m))}</h2></div><span class="muted">${d.roro ? "Viene en RoRo (no entra en contenedor)" : d.cont ? d.cont + " vehículos por contenedor" : ""}</span></div>
     ${tablaDetalle(d, p, pagos(p))}
     <p class="muted" style="margin:12px 0 0">Para enviársela al cliente: complete sus datos arriba, pulse "Generar proforma" y luego "Cotización detallada".</p>`;
 }
@@ -693,7 +693,7 @@ function ctCalculo() {
     const d = ctDato(l.id), m = catById[l.id], nom = m ? nombreAuto(m) : "";
     if (d.cat !== "Camión") continue;
     hayCamion = true;
-    if (!(d.cont > 0)) avisos.push(nom + ": no entra en contenedor.");
+    if (!(d.cont > 0)) avisos.push(nom + ": no entra en contenedor, viene en RoRo. Cotícelo por unidad en la pestaña Cotizador.");
     else ocupa += Number(l.cant) / d.cont;
     if (d.gaR === null || d.iceR === null) avisos.push(nom + ": falta su arancel o ICE en el Excel.");
   }
@@ -1145,7 +1145,7 @@ $("#xls").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return; const out = $("#xls-res");
   out.innerHTML = `<div class="msg info">Leyendo ${esc(f.name)}…</div>`;
   try {
-    const { leerExcelPrivado } = await import("./xlsx-lector.js?v=7");
+    const { leerExcelPrivado } = await import("./xlsx-lector.js?v=8");
     const r = await leerExcelPrivado(await f.arrayBuffer());
     if (r.errores.length) { out.innerHTML = `<div class="msg err">Revise el Excel (no se guardó nada):<br>${r.errores.map(esc).join("<br>")}<br>Si acaba de cambiar precios, abra el Excel, guárdelo y vuelva a intentar.</div>`; return; }
     if (!r.n) { out.innerHTML = `<div class="msg err">No hay vehículos con "Sí" en "Incluir en catálogo".</div>`; return; }

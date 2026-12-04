@@ -298,12 +298,16 @@ function buildDetalle(base, calc, comis) {
     if (!fob) { errores.push(nombre + ": sin FOB en Cálculo de Costos."); continue; }
     desglose[id] = {
       tec: textOrNull(cell(base, r3, 7)) || "", cont: c(4),
+      // Camiones: capacidad real por contenedor (0 = solo RoRo) y volumen para el flete RoRo.
+      roro: X.cat && textOrNull(cell(base, r3, X.cat)) === "Camión" && X.cont && cell(base, r3, X.cont) === 0,
+      m3: numOrNull(cell(base, r3, 25)),
       fob: fob, agente: c(13), flete: c(6), seguro: c(7), puerto: c(14), almIqq: c(15), descons: c(16),
       ibmetro: textOrNull(cell(base, r3, 7)) === "PHEV" ? c(17) : 0, cig: c(19), gestion: c(26), pagoExt: c(18),
       tributos: c(12), ga: c(9), ice: c(10), iva: c(11), base: c(8), despachante: c(20), almAduana: c(21),
       cat: X.cat ? textOrNull(cell(base, r3, X.cat)) || "" : "",
       gaR: X.ga ? numOrNull(cell(base, r3, X.ga)) : null, iceR: X.ice ? numOrNull(cell(base, r3, X.ice)) : null
     };
+    if (desglose[id].cat === "Camión" && X.cont) desglose[id].cont = numOrNull(cell(base, r3, X.cont)) || 0;
     var rm = filaCom[id];
     var com = rm ? cell(comis, rm, 5) : null;
     if (typeof com === "number" && isFinite(com)) comisiones[id] = Math.round(com);
