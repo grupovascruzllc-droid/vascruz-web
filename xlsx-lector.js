@@ -95,6 +95,25 @@ function safeFileName(name) {
   return String(name).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9._-]+/g, "_");
 }
 
+// Vehículos de EE.UU. (hojas "Base EE.UU." y Parámetros 48-68): gastos normales y lista de vehículos para el cotizador de la web.
+var FILAS_EEUU = { fac: 48, giro: 49, grua: 50, ap: 51, log: 52, nav: 53, desc: 54, cig: 55, rep: 56, desp: 57, alm: 58, gest: 59, ases: 60, marg: 61 };
+function buildEEUU(par, eu) {
+  if (!par || !eu || !/^Factura/i.test(String(cell(par, 48, 2) || ""))) return null;
+  var num = function (v) { return typeof v === "number" && isFinite(v) ? v : null; };
+  var p = {};
+  Object.keys(FILAS_EEUU).forEach(function (k) { p[k] = num(cell(par, FILAS_EEUU[k], 3)); });
+  p.dep = [63, 64, 65, 66, 67, 68].map(function (r) { return num(cell(par, r, 3)); });
+  var vehiculos = [];
+  for (var r = 4; r <= 203; r++) {
+    if (cell(eu, r, 2) === null) continue;
+    var t = function (c) { return textOrNull(cell(eu, r, c)); };
+    vehiculos.push({ id: t(1) || ("EU-" + r), marca: t(2), modelo: t(3), version: t(4), anio: t(5), estado: t(6), millas: num(cell(eu, r, 7)),
+      comb: t(8), carr: t(9), precio: num(cell(eu, r, 11)), colores: t(14), foto: t(16), ga: num(cell(eu, r, 17)), ice: num(cell(eu, r, 18)),
+      publicar: isYes(cell(eu, r, 19)), mostrar: isYes(cell(eu, r, 20)), venta: t(21), aduana: num(cell(eu, r, 30)), anioAduana: t(31) });
+  }
+  return { param: p, vehiculos: vehiculos };
+}
+
 function textOrNull(v) {
   if (v === null || v === undefined) return null;
   if (typeof v === "object") return null; // errores de fórmula
@@ -279,7 +298,7 @@ function buildDetalle(base, calc, comis) {
       tec: textOrNull(cell(base, r3, 7)) || "", cont: c(4),
       fob: fob, agente: c(13), flete: c(6), seguro: c(7), puerto: c(14), almIqq: c(15), descons: c(16),
       ibmetro: textOrNull(cell(base, r3, 7)) === "PHEV" ? c(17) : 0, cig: c(19), gestion: c(26), pagoExt: c(18),
-      tributos: c(12), ga: c(9), despachante: c(20), almAduana: c(21),
+      tributos: c(12), ga: c(9), ice: c(10), iva: c(11), base: c(8), despachante: c(20), almAduana: c(21),
       cat: X.cat ? textOrNull(cell(base, r3, X.cat)) || "" : "",
       gaR: X.ga ? numOrNull(cell(base, r3, X.ga)) : null, iceR: X.ice ? numOrNull(cell(base, r3, X.ice)) : null
     };
@@ -318,5 +337,6 @@ export async function leerExcelPrivado(arrayBuffer) {
     n++;
   }
   const param = map["Parámetros"] ? buildParam(hoja("Parámetros")) : null;
-  return { n, precios, fob, desglose: det.desglose, comisiones: det.comisiones, param, errores: errores.concat(det.errores) };
+  const eeuu = map["Parámetros"] && map["Base EE.UU."] ? buildEEUU(hoja("Parámetros"), hoja("Base EE.UU.")) : null;
+  return { n, precios, fob, desglose: det.desglose, comisiones: det.comisiones, param, eeuu, errores: errores.concat(det.errores) };
 }

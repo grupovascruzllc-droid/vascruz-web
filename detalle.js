@@ -5,8 +5,8 @@ const e = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 export const usd2 = (n) => "USD " + Number(n || 0).toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function filasDetalle(d) {
-  const phev = d.tec === "PHEV", gas = d.tec === "Gasolina";
-  const gaPct = d.fob ? Math.round((d.ga || 0) / (d.fob * 1.1) * 1000) / 10 : 0;
+  const phev = d.tec === "PHEV";
+  const pct = (x) => String(Math.round(x * 10000) / 100).replace(".", ",") + "%";
   const gastos = [
     ["Compra del vehículo en China (precio FOB)", "Origen China", d.fob],
     ["Agente de carga China / inspección", "Origen China", d.agente],
@@ -19,8 +19,28 @@ export function filasDetalle(d) {
     ["Transporte Iquique → Santa Cruz (cigüeña)", "Traslado", d.cig],
     ["Gestión y servicio de importación", "Vascruz", d.gestion],
   ];
+  // Cada tributo en su línea, solo los que se pagan; la suma es exactamente el total de tributos del Excel.
+  // Montos separados del Excel (desde dic-2026); si la cotización es anterior y solo trae el total y las tasas,
+  // se separa con la fórmula de la aduana: total = CIF × ((1+GA)(1+ICE)(1+IVA) − 1).
+  const IVA = 0.1494, r2 = (x) => Math.round(x * 100) / 100;
+  let t = null;
+  if (typeof d.iva === "number" && typeof d.ice === "number" && typeof d.ga === "number") {
+    const b = d.base || 0;
+    t = { ga: d.ga, ice: d.ice, iva: d.iva,
+      tGA: typeof d.gaR === "number" ? d.gaR : b ? d.ga / b : 0,
+      tICE: typeof d.iceR === "number" ? d.iceR : b + d.ga ? d.ice / (b + d.ga) : 0 };
+  } else if (typeof d.gaR === "number" && typeof d.iceR === "number" && d.tributos > 0) {
+    const b = d.tributos / ((1 + d.gaR) * (1 + d.iceR) * (1 + IVA) - 1);
+    const ga = r2(b * d.gaR), ice = r2((b + b * d.gaR) * d.iceR);
+    t = { ga, ice, iva: r2(d.tributos - ga - ice), tGA: d.gaR, tICE: d.iceR };
+  }
+  const lineasTrib = t ? [
+    ...(t.ga > 0 ? [["Gravamen arancelario " + pct(t.tGA) + " (sobre el valor CIF)", "Aduana", t.ga]] : []),
+    ...(t.ice > 0 ? [["ICE " + pct(t.tICE) + " (sobre CIF + arancel)", "Aduana", t.ice]] : []),
+    ["IVA importación 14,94%" + (t.ga > 0 || t.ice > 0 ? " (sobre CIF + arancel" + (t.ice > 0 ? " + ICE)" : ")") : " (sin arancel ni ICE)"), "Aduana", t.iva],
+  ] : [["Tributos aduaneros (arancel, ICE e IVA según corresponda)", "Aduana", d.tributos]];
   const tributos = [
-    [gas ? "Tributos: gravamen arancelario " + String(gaPct).replace(".", ",") + "% + IVA 14,94%" : phev ? "Tributos aduaneros (gravamen arancelario, ICE e IVA)" : "IVA importación 14,94% (sin arancel ni ICE)", "Aduana", d.tributos],
+    ...lineasTrib,
     ["Agencia despachante", "Aduana", d.despachante],
     ["Almacenaje en aduana", "Aduana", d.almAduana],
   ];

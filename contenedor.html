@@ -113,6 +113,9 @@ try {
 
   // Desglose: una columna por vehículo (montos por unidad)
   const hay = (k) => L.some(l => Number(l[k]) > 0);
+  // Porcentaje en el nombre de la fila solo si es el mismo para todos los vehículos que lo pagan
+  const tasa = (k) => { const v = [...new Set(L.filter(l => typeof l[k] === "number" && l[k] > 0).map(l => Math.round(l[k] * 10000)))];
+    return v.length === 1 ? " " + String(v[0] / 100).replace(".", ",") + "%" : ""; };
   const filas = [
     ["Compra del vehículo en China (FOB)", "fob"],
     ["Flete marítimo (parte del contenedor)", "flete"],
@@ -120,15 +123,16 @@ try {
     ["Seguro internacional", "seguro"],
     ["Transporte terrestre Iquique → Santa Cruz", "cig"],
     ...(hay("otros") ? [["Otros gastos de importación", "otros"]] : []),
-    [null, "tributos"],
+    ...(hay("ga") ? [["Gravamen arancelario" + tasa("ga_pct") + " (sobre el valor CIF)", "ga"]] : []),
+    ...(hay("ice") ? [["ICE" + tasa("ice_pct") + " (sobre CIF + arancel)", "ice"]] : []),
+    ["IVA importación 14,94%", "iva"],
+    ["Total tributos aduaneros", "tributos"],
     ["Gestión y servicio de importación", "gestion"],
     ...(hay("descuento") ? [["Descuento", "descuento"]] : []),
   ];
-  const tribTxt = (l) => l.ga_pct || l.ice ? `Tributos aduaneros (arancel ${Math.round((l.ga_pct || 0) * 100)}%${l.ice ? " + ICE" : ""} + IVA 14,94%)` : "Tributos aduaneros (IVA 14,94%, sin arancel ni ICE)";
-  const tribIgual = L.every(l => tribTxt(l) === tribTxt(L[0]));
   const desglose = `<h3>Desglose por vehículo (USD por unidad)</h3>
     <div class="tbl"><table class="det"><thead><tr><th>Concepto</th>${L.map(l => `<th>${esc(l.nombre)}</th>`).join("")}</tr></thead><tbody>
-      ${filas.map(([t, k]) => `<tr><td>${t || (tribIgual ? tribTxt(L[0]) : "Tributos aduaneros (arancel e IVA)")}</td>${L.map(l => `<td>${k === "descuento" && l[k] ? "-" : ""}${usd(l[k] || 0)}</td>`).join("")}</tr>`).join("")}
+      ${filas.map(([t, k]) => `<tr${k === "tributos" ? ' class="sub"' : ""}><td>${t}</td>${L.map(l => `<td>${k === "descuento" && l[k] ? "-" : ""}${usd(l[k] || 0)}</td>`).join("")}</tr>`).join("")}
       <tr class="sub"><td>Precio por vehículo puesto en Santa Cruz</td>${L.map(l => `<td>${usd(l.precio)}</td>`).join("")}</tr>
       <tr><td>Cantidad</td>${L.map(l => `<td>${l.cant}</td>`).join("")}</tr>
       <tr class="gran"><td>Total</td>${L.map(l => `<td>${usd(l.total)}</td>`).join("")}</tr>
