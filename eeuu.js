@@ -110,6 +110,18 @@ export const HTML_EEUU = `
   <div class="space"></div>
   <div class="card" id="eu-listo" hidden></div>`;
 
+// Desglose para la cotización detallada que ve el cliente (como la de China): gastos en orden de pago, tributos de aduana
+// y la gestión de Vascruz. El margen de error de aduana y el redondeo van dentro de "gestión": no se muestran aparte.
+export function detalleEEUU(r, g) {
+  const n = (v) => r2(num(v));
+  const d = { compra: n(r.compra), factura: n(r.factura), giro: n(r.giro), grua: n(g.grua), ap: n(g.ap), log: n(g.log), nav: n(g.nav), desc: n(g.desc),
+    reparacion: n(r.reparacion), cig: n(g.cig), baseAduana: n(r.cif), ga: n(r.ga), ice: n(r.ice), iva: n(r.iva),
+    tasaGA: r.tasaGA, tasaICE: r.tasaICE, tasaIVA: r.tasaIVA, despachante: n(g.desp), almacenaje: n(g.alm) };
+  const suma = ["compra", "factura", "giro", "grua", "ap", "log", "nav", "desc", "reparacion", "cig", "ga", "ice", "iva", "despachante", "almacenaje"].reduce((a, k) => a + d[k], 0);
+  d.gestion = r2(r.precio - suma);
+  return d;
+}
+
 export function iniciarEEUU(x) {
   const { db, doc, getDoc, addDoc, collection, serverTimestamp, $, esc, usd, telWa, busy, msg, errorEs, pagos, alCRM } = x;
   $("#p-eeuu").innerHTML = HTML_EEUU;
@@ -204,7 +216,9 @@ export function iniciarEEUU(x) {
         msg(mm, "", "");
         const ME = x.ME(), PERFIL = x.PERFIL(), hoy = new Date(), tel = $("#eu-tel").value.trim(), nombre = nombreEU(v);
         const numero = "VC-USA-" + hoy.toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-        // La cotización se abre con un enlace público: solo lleva lo que ve el cliente (sin costos, precio de la Aduana ni márgenes).
+        // La cotización se abre con un enlace público: solo lleva lo que ve el cliente (sin utilidad ni margen de aduana).
+        // Asesores y administrador agregan el desglose para la cotización detallada (igual que en las de China).
+        const conDetalle = x.ROL() === "asesor" || x.ROL() === "admin";
         const ref = await addDoc(collection(db, "proformas"), {
           tipo: "eeuu", numero, fecha: serverTimestamp(), fecha_txt: hoy.toLocaleDateString("es-BO"), validez_dias: 7,
           asesor_uid: ME.uid, asesor_nombre: (PERFIL && PERFIL.nombre) || ME.email, asesor_tel: (PERFIL && PERFIL.telefono) || "", asesor_email: ME.email, asesor_rol: x.ROL(),
@@ -212,18 +226,24 @@ export function iniciarEEUU(x) {
           vehiculo: { marca: v.marca || "", modelo: [v.modelo, v.version].filter(Boolean).join(" "), version: "", anio: v.anio || "", estado: v.estado || "",
             millas: v.millas || null, comb: v.comb || "", carr: v.carr || "", colores: v.colores || "", foto: v.foto || "" },
           con_reparacion: r.reparacion > 0, precio: r.precio, pagos: pagos(r.precio), unidades: 1,
+          ...(conDetalle ? { detalle: detalleEEUU(r, S.g) } : {}),
         });
         const url = location.origin + location.pathname.replace(/acceso\.html$/, "") + "eeuu.html?id=" + ref.id;
         alCRM({ tipo: "proforma", ref: ref.id, numero, cliente_nombre: cliente, cliente_tel: tel, vehiculo: "EE.UU.: " + nombre, precio: r.precio, enlace: url });
         const texto = `Hola ${cliente}, le comparto su cotización de Vascruz Import & Export SRL: ${nombre} desde EE.UU. — ${usd(r.precio)} puesto en Santa Cruz.\n${url}`;
+        const urlDet = url + "&v=detalle";
+        const textoDet = `Hola ${cliente}, le comparto la cotización detallada de Vascruz Import & Export SRL: ${nombre} desde EE.UU. — ${usd(r.precio)} puesto en Santa Cruz, con el desglose de todos los gastos de importación.\n${urlDet}`;
+        const bloque = (tit, sub, u, t, idc) => `<div class="card" style="padding:18px;margin-top:12px"><h3 style="margin:0">${tit}</h3><p class="muted" style="margin:4px 0 0">${sub}</p>
+          <p class="muted" style="margin:6px 0 0;word-break:break-all;font-size:13px">${esc(u)}</p>
+          <div class="actions"><a class="btn btn-gold" href="https://wa.me/${telWa(tel)}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+          <a class="btn btn-line" href="${esc(u)}" target="_blank" rel="noopener">Ver</a>
+          <a class="btn btn-line" href="${esc(u + "&imprimir=1")}" target="_blank" rel="noopener">Imprimir / PDF</a>
+          <button class="btn btn-line" type="button" data-copiar="${esc(u)}">Copiar enlace</button></div></div>`;
         $("#eu-listo").hidden = false;
         $("#eu-listo").innerHTML = `<div class="eyebrow">Cotización ${esc(numero)} lista</div><h2 style="margin:6px 0">Compártala con su cliente</h2>
-          <p class="muted" style="margin:0;word-break:break-all">${esc(url)}</p>
-          <div class="actions"><a class="btn btn-gold" href="https://wa.me/${telWa(tel)}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-          <a class="btn btn-line" href="${esc(url)}" target="_blank" rel="noopener">Ver</a>
-          <a class="btn btn-line" href="${esc(url + "&imprimir=1")}" target="_blank" rel="noopener">Imprimir / PDF</a>
-          <button class="btn btn-line" type="button" id="copiar-eu">Copiar enlace</button></div>`;
-        $("#copiar-eu").onclick = () => navigator.clipboard.writeText(url).then(() => $("#copiar-eu").textContent = "Enlace copiado ✓");
+          ${bloque("Cotización resumida", "Precio puesto en Santa Cruz y plan de pagos.", url, texto)}
+          ${conDetalle ? bloque("Cotización detallada", "Con el desglose de todos los gastos de importación y los tributos de aduana.", urlDet, textoDet) : ""}`;
+        $("#eu-listo").querySelectorAll("[data-copiar]").forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.copiar).then(() => b.textContent = "Enlace copiado ✓"));
         $("#eu-listo").scrollIntoView({ behavior: "smooth", block: "center" });
       } catch (err) { msg(mm, errorEs(err), "err"); }
     });

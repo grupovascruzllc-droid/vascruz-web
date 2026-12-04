@@ -116,11 +116,33 @@ try {
   document.getElementById("wa").href = `https://wa.me/${telAs}?text=${encodeURIComponent("Hola, tengo una consulta sobre la cotización " + p.numero + " (" + nombre + ").")}`;
   document.getElementById("bar").hidden = false;
   const dato = (t, x) => x ? `<tr><td>${t}</td><td>${esc(x)}</td></tr>` : "";
+  // Cotización detallada (&v=detalle): gastos en orden de pago, tributos de aduana (solo los que se pagan) y gestión
+  const D = params.get("v") === "detalle" && p.detalle ? p.detalle : null;
+  const u2 = (n) => "USD " + Number(n || 0).toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pc = (x) => String(Math.round((x || 0) * 10000) / 100).replace(".", ",") + "%";
+  let detalle = "";
+  if (D) {
+    const g = [["Compra del vehículo en EE.UU.", D.compra], ["Factura de compra", D.factura], ["Giro internacional", D.giro],
+      ["Grúa en EE.UU. (retiro del vehículo)", D.grua], ["Autorización previa (A.P.)", D.ap], ["Logística de importación", D.log],
+      ["Transporte naviero EE.UU. → Chile", D.nav], ["Desconsolidación en Chile", D.desc],
+      ...(D.reparacion > 0 ? [["Reparación del vehículo", D.reparacion]] : []), ["Transporte Iquique → Santa Cruz (cigüeña)", D.cig]];
+    const t = [...(D.ga > 0 ? [["Gravamen arancelario " + pc(D.tasaGA), D.ga]] : []), ...(D.ice > 0 ? [["ICE " + pc(D.tasaICE), D.ice]] : []),
+      ["IVA importación " + pc(D.tasaIVA), D.iva], ["Agencia despachante", D.despachante], ["Almacenaje en aduana", D.almacenaje]];
+    const fil = (a, i) => `<tr><td>${i + 1}. ${a[0]}</td><td>${u2(a[1])}</td></tr>`, sum = (a) => a.reduce((x, y) => x + (y[1] || 0), 0);
+    detalle = `<h3>Desglose de la importación (USD)</h3>
+    <div class="tbl"><table class="det"><thead><tr><th>Gastos de importación — en orden de pago</th><th>Monto</th></tr></thead><tbody>
+      ${g.map(fil).join("")}<tr class="sub"><td>Subtotal gastos de importación</td><td>${u2(sum(g))}</td></tr></tbody>
+      <thead><tr><th>Tributos y nacionalización — Aduana Bolivia</th><th>Monto</th></tr></thead><tbody>
+      ${t.map(fil).join("")}<tr class="sub"><td>Subtotal tributos y nacionalización</td><td>${u2(sum(t))}</td></tr>
+      <tr><td>Gestión y servicio de importación Vascruz</td><td>${u2(D.gestion)}</td></tr>
+      <tr class="gran"><td>Total vehículo puesto en Santa Cruz</td><td>${u2(p.precio)}</td></tr></tbody></table></div>
+    <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0">Los tributos se calculan sobre el valor en aduana de ${u2(D.baseAduana)} (CIF: valor de referencia de la Aduana Nacional o de compra, el mayor, más el 10% del transporte). El arancel tiene la rebaja del DS 5646.</p>`;
+  }
 
   out.innerHTML = `<div class="hoja">
     <div class="top"><img src="img/logo-sm.png" alt="Vascruz Import &amp; Export SRL">
       <div class="emp"><b>Vascruz Import &amp; Export SRL</b><br>Av. Grigotá B/El Parí, Calle Guariyú #132, entre 2do y 3er anillo · Santa Cruz de la Sierra<br>Cel./WhatsApp: +591 77006107 · grupovascruzllc@gmail.com · vascruz.com</div></div>
-    <div class="tit"><h1>COTIZACIÓN · VEHÍCULO DE EE.UU.</h1><div class="num">N.° ${esc(p.numero)}</div></div>
+    <div class="tit"><h1>COTIZACIÓN${D ? " DETALLADA" : ""} · VEHÍCULO DE EE.UU.</h1><div class="num">N.° ${esc(p.numero)}</div></div>
     <div class="meta">
       <div><span>Cliente:</span> <b>${esc(p.cliente_nombre)}</b></div><div><span>Fecha:</span> ${fmt(fch)}</div>
       ${p.cliente_doc ? `<div><span>CI / NIT:</span> ${esc(p.cliente_doc)}</div>` : ""}${p.cliente_tel ? `<div><span>Celular:</span> ${esc(p.cliente_tel)}</div>` : ""}
@@ -130,6 +152,7 @@ try {
       <div><span class="eyebrow">Importado desde Estados Unidos</span><h3 style="margin:4px 0 8px">${esc(nombre)}</h3>
         <table class="ficha">${dato("Condición", v.estado)}${dato("Año modelo", v.anio)}${v.millas ? dato("Recorrido", Number(v.millas).toLocaleString("es-BO") + " millas") : ""}
           ${dato("Combustible", v.comb)}${dato("Carrocería", v.carr)}${dato("Color", v.colores)}</table></div></div>
+    ${detalle}
     <div class="total"><span>Precio puesto en Santa Cruz de la Sierra</span><b>${usd(p.precio)}</b></div>
     <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">Incluye: compra en EE.UU., transporte hasta Iquique, cigüeña a Bolivia, tributos aduaneros (arancel, ICE e IVA), despachante, almacenaje y gestión de importación${p.con_reparacion ? ", y la reparación del vehículo" : ""}.</p>
     <table class="plan"><tr><th>Plan de pagos</th><th>Momento</th><th>Monto</th></tr>
