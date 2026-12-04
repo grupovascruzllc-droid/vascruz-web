@@ -52,6 +52,7 @@ h3{font:700 15px var(--display);margin:22px 0 8px}
 .plan th,.plan td{padding:8px 14px;border-top:1px solid var(--line);text-align:left}
 .plan th{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .plan td:last-child,.plan th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.plan td:nth-child(n+3),.plan th:nth-child(n+3){white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 .nota{margin-top:16px;font-size:13px;padding:10px 14px;border-left:3px solid var(--gold);background:var(--surface)}
 .cond{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.55}
 .firma{display:flex;justify-content:space-between;gap:20px;margin-top:22px;font-size:12.5px;flex-wrap:wrap}
@@ -122,19 +123,23 @@ try {
   const pc = (x) => String(Math.round((x || 0) * 10000) / 100).replace(".", ",") + "%";
   let detalle = "";
   if (D) {
-    const g = [["Compra del vehículo en EE.UU.", D.compra], ["Factura de compra", D.factura], ["Giro internacional", D.giro],
-      ["Grúa en EE.UU. (retiro del vehículo)", D.grua], ["Autorización previa (A.P.)", D.ap], ["Logística de importación", D.log],
-      ["Transporte naviero EE.UU. → Chile", D.nav], ["Desconsolidación en Chile", D.desc],
-      ...(D.reparacion > 0 ? [["Reparación del vehículo", D.reparacion]] : []), ["Transporte Iquique → Santa Cruz (cigüeña)", D.cig]];
-    const t = [...(D.ga > 0 ? [["Gravamen arancelario " + pc(D.tasaGA), D.ga]] : []), ...(D.ice > 0 ? [["ICE " + pc(D.tasaICE), D.ice]] : []),
-      ["IVA importación " + pc(D.tasaIVA), D.iva], ["Agencia despachante", D.despachante], ["Almacenaje en aduana", D.almacenaje]];
     const fil = (a, i) => `<tr><td>${i + 1}. ${a[0]}</td><td>${u2(a[1])}</td></tr>`, sum = (a) => a.reduce((x, y) => x + (y[1] || 0), 0);
+    const cuadro = (tit, filas, sub) => `<thead><tr><th>${tit}</th><th>Monto</th></tr></thead><tbody>${filas.map(fil).join("")}
+      <tr class="sub"><td>${sub}</td><td>${u2(sum(filas))}</td></tr></tbody>`;
+    const gastos = [["Valor del vehículo en EE.UU.", D.vehiculo ?? D.compra], ["Impuestos y factura de compra en EE.UU.", D.factura],
+      ["Gastos logísticos (grúa, autorización previa, desconsolidación y otros)", D.logistica ?? ((D.grua || 0) + (D.ap || 0) + (D.log || 0) + (D.desc || 0) + (D.giro || 0))]];
+    const repar = D.reparacion > 0 ? [["Reparación y repuestos del vehículo (Chile)", D.reparacion]] : [];
+    const transp = [["Transporte naviero EE.UU. → Chile", D.nav], ["Transporte Iquique → Santa Cruz (cigüeña)", D.cig]];
+    const aduana = [...(D.ga > 0 ? [["Gravamen arancelario " + pc(D.tasaGA), D.ga]] : []), ...(D.ice > 0 ? [["ICE " + pc(D.tasaICE), D.ice]] : []),
+      ["IVA importación " + pc(D.tasaIVA), D.iva], ["Agencia despachante", D.despachante], ["Almacenaje en aduana", D.almacenaje]];
     detalle = `<h3>Desglose de la importación (USD)</h3>
-    <div class="tbl"><table class="det"><thead><tr><th>Gastos de importación — en orden de pago</th><th>Monto</th></tr></thead><tbody>
-      ${g.map(fil).join("")}<tr class="sub"><td>Subtotal gastos de importación</td><td>${u2(sum(g))}</td></tr></tbody>
-      <thead><tr><th>Tributos y nacionalización — Aduana Bolivia</th><th>Monto</th></tr></thead><tbody>
-      ${t.map(fil).join("")}<tr class="sub"><td>Subtotal tributos y nacionalización</td><td>${u2(sum(t))}</td></tr>
-      <tr><td>Gestión y servicio de importación Vascruz</td><td>${u2(D.gestion)}</td></tr>
+    <div class="tbl"><table class="det">
+      ${cuadro("Vehículo y gastos en EE.UU. y Chile", gastos, "Subtotal vehículo y gastos")}
+      ${repar.length ? cuadro("Reparación del vehículo", repar, "Subtotal reparación") : ""}
+      ${cuadro("Transporte", transp, "Subtotal transporte")}
+      ${D.pagoExt > 0 ? `<tbody><tr><td>Comisión por pago al exterior (1% en cada transferencia, ver plan de pagos)</td><td>${u2(D.pagoExt)}</td></tr></tbody>` : ""}
+      ${cuadro("Pago en aduana — Bolivia", aduana, "Total a pagar en aduana")}
+      <tbody><tr><td>Gestión y servicio de importación Vascruz</td><td>${u2(D.gestion)}</td></tr>
       <tr class="gran"><td>Total vehículo puesto en Santa Cruz</td><td>${u2(p.precio)}</td></tr></tbody></table></div>
     <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0">Los tributos se calculan sobre el valor en aduana de ${u2(D.baseAduana)} (CIF: valor de referencia de la Aduana Nacional o de compra, el mayor, más el 10% del transporte). El arancel tiene la rebaja del DS 5646.</p>`;
   }
@@ -155,10 +160,12 @@ try {
     ${detalle}
     <div class="total"><span>Precio puesto en Santa Cruz de la Sierra</span><b>${usd(p.precio)}</b></div>
     <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">Incluye: compra en EE.UU., transporte hasta Iquique, cigüeña a Bolivia, tributos aduaneros (arancel, ICE e IVA), despachante, almacenaje y gestión de importación${p.con_reparacion ? ", y la reparación del vehículo" : ""}.</p>
-    <table class="plan"><tr><th>Plan de pagos</th><th>Momento</th><th>Monto</th></tr>
+    ${Array.isArray(p.plan) && p.plan.length ? `<table class="plan"><tr><th>Plan de pagos</th><th>Momento</th><th>Monto</th><th>Comisión 1%</th><th>Total a pagar</th></tr>
+      ${p.plan.map(x => `<tr><td>${esc(x.n)} — ${esc(x.que)}</td><td>${esc(x.cuando)}</td><td>${u2(x.base)}</td><td>${x.comision ? u2(x.comision) : "—"}</td><td><b>${u2(x.monto)}</b></td></tr>`).join("")}
+      <tr><td colspan="4"><b>Total</b></td><td><b>${u2(p.precio)}</b></td></tr></table>` : `<table class="plan"><tr><th>Plan de pagos</th><th>Momento</th><th>Monto</th></tr>
       <tr><td>1.er pago — Reserva (50%)</td><td>Al confirmar la compra</td><td>${usd(pg[0])}</td></tr>
       <tr><td>2.º pago — Embarque (30%)</td><td>Con el vehículo embarcado en EE.UU.</td><td>${usd(pg[1])}</td></tr>
-      <tr><td>3.er pago — Iquique (20%)</td><td>Con el vehículo en Iquique, Chile</td><td>${usd(pg[2])}</td></tr></table>
+      <tr><td>3.er pago — Iquique (20%)</td><td>Con el vehículo en Iquique, Chile</td><td>${usd(pg[2])}</td></tr></table>`}
     ${p.nota ? `<div class="nota">${esc(p.nota)}</div>` : ""}
     <div class="cond">• Cotización referencial en dólares americanos, sujeta a variación de flete, gastos portuarios y tributos al momento de la nacionalización (la Aduana Nacional puede valorar el vehículo con su precio de referencia).<br>
       • Precio por unidad puesto en Santa Cruz de la Sierra. Sujeto a disponibilidad del vehículo al momento de la reserva.<br>

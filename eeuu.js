@@ -1,6 +1,6 @@
 // ---------- Cotizar vehículo de EE.UU. (panel: administrador, asesores y socios) ----------
 // Mismo cálculo que la hoja "Cotizador EE.UU." del Excel, por unidad:
-//  costo hasta la aduana = compra + factura % + giro % (sobre compra + factura) + grúa + A.P. + logística + naviero + desconsolidación + cigüeña + reparación
+//  costo hasta la aduana = (compra + factura % + grúa + A.P. + logística + naviero + desconsolidación + cigüeña + reparación) + comisión por pago al exterior 1% de todo eso
 //  valor en aduana = el mayor entre la compra y precio de la Aduana × factor de depreciación (según antigüedad)
 //  CIF = valor en aduana + % del transporte (naviero + cigüeña); arancel, ICE e IVA en cascada; + margen de error de aduana
 //  precio = costo hasta la aduana + pago en aduana + despachante + almacenaje + gestión Vascruz + asesor − descuento (redondeado)
@@ -16,7 +16,7 @@ const vigente = (v) => { const t = vence(v); return t === null || Date.now() < t
 
 export const GASTOS_EEUU = [
   ["fac", "Factura de compra (% sobre la compra)", "%"],
-  ["giro", "Giro internacional (% sobre compra + factura)", "%"],
+  ["giro", "Comisión por pago al exterior (% sobre todos los gastos en dólares)", "%"],
   ["grua", "Grúa para recoger el vehículo en EE.UU.", "$"],
   ["ap", "A.P. (autorización previa)", "$"],
   ["log", "Logística de importación", "$"],
@@ -51,8 +51,9 @@ export function calcularEEUU({ v, g, P, dep, reparacion = 0, descuento = 0, extr
   for (const [k, t] of GASTOS_EEUU) if (vacio(g[k])) faltan.push(t.toLowerCase());
   if (!P || !(P.iva > 0) || vacio(P.pctTransp)) faltan.push("parámetros del Excel (IVA y % de transporte)");
   if (faltan.length) return { faltan };
-  const fac = K * g.fac, giro = (K + fac) * g.giro, rep = Math.max(0, num(reparacion));
-  const hasta = K + fac + giro + g.grua + g.ap + g.log + g.nav + g.desc + g.cig + rep;
+  const fac = K * g.fac, rep = Math.max(0, num(reparacion));
+  const enDolares = K + fac + g.grua + g.ap + g.log + g.nav + g.desc + g.cig + rep, giro = enDolares * g.giro;   // giro = comisión por pago al exterior
+  const hasta = enDolares + giro;
   const valor = Math.max(K, num(v.aduana) * f);
   const cif = valor + (g.nav + g.cig) * P.pctTransp;
   const ga = cif * v.ga, ice = (cif + ga) * v.ice, iva = (cif + ga + ice) * P.iva, trib = ga + ice + iva;
@@ -115,16 +116,40 @@ export const HTML_EEUU = `
   <div class="space"></div>
   <div class="card" id="eu-listo" hidden></div>`;
 
-// Desglose para la cotización detallada que ve el cliente (como la de China): gastos en orden de pago, tributos de aduana
-// y la gestión de Vascruz. El margen de error de aduana y el redondeo van dentro de "gestión": no se muestran aparte.
+// Desglose para la cotización detallada que ve el cliente. Se guarda YA ARMADO para el cliente, sin datos internos:
+//  1) Gastos: "Valor del vehículo" (compra + ganancia extra, sin mostrarla), "Impuestos y factura de compra en EE.UU." (sin %),
+//     "Gastos logísticos" = grúa + A.P. + desconsolidación + logística + margen de aduana + redondeo; reparación aparte si hay.
+//  2) Transporte: naviero y cigüeña, por separado.  3) Comisión por pago al exterior (1% de los gastos en dólares, a la vista).
+//  4) Pago en aduana Bolivia: arancel, ICE e IVA (solo los que se pagan), despachante y almacenaje.
+//  5) Gestión y servicio de importación = gestión Vascruz + asesor (− descuento).
 export function detalleEEUU(r, g) {
   const n = (v) => r2(num(v));
-  const d = { compra: n(r.compra), factura: n(r.factura), giro: n(r.giro), grua: n(g.grua), ap: n(g.ap), log: n(g.log), nav: n(g.nav), desc: n(g.desc),
-    reparacion: n(r.reparacion), cig: n(g.cig), baseAduana: n(r.cif), ga: n(r.ga), ice: n(r.ice), iva: n(r.iva),
-    tasaGA: r.tasaGA, tasaICE: r.tasaICE, tasaIVA: r.tasaIVA, despachante: n(g.desp), almacenaje: n(g.alm) };
-  const suma = ["compra", "factura", "giro", "grua", "ap", "log", "nav", "desc", "reparacion", "cig", "ga", "ice", "iva", "despachante", "almacenaje"].reduce((a, k) => a + d[k], 0);
-  d.gestion = r2(r.precio - suma);
+  const d = { vehiculo: r2(n(r.compra) + n(r.extra)), factura: n(r.factura), reparacion: n(r.reparacion), nav: n(g.nav), cig: n(g.cig),
+    tasaExt: num(g.giro),
+    baseAduana: n(r.cif), ga: n(r.ga), ice: n(r.ice), iva: n(r.iva), tasaGA: r.tasaGA, tasaICE: r.tasaICE, tasaIVA: r.tasaIVA,
+    despachante: n(g.desp), almacenaje: n(g.alm), gestion: r2(n(g.gest) + n(g.ases) - n(r.descuento)) };
+  // Todo lo que se transfiere al exterior (con su 1%) = precio − aduana − gestión; la comisión es exactamente el 1% de cada transferencia.
+  const enDolares = r.precio - ["ga", "ice", "iva", "despachante", "almacenaje", "gestion"].reduce((a, k) => a + d[k], 0);
+  d.pagoExt = r2(enDolares * d.tasaExt / (1 + d.tasaExt));
+  d.logistica = r2(enDolares - d.pagoExt - ["vehiculo", "factura", "reparacion", "nav", "cig"].reduce((a, k) => a + d[k], 0));
   return d;
+}
+
+// Calendario de pagos del cliente (decidido por Vascruz el 4-dic-2026). Los pagos 1, 2 y 3 se transfieren al exterior y cada uno
+// lleva su comisión del 1%; los pagos en Bolivia (aduana y entrega) no llevan comisión. Montos con centavos para que cuadren.
+export function planEEUU(d, precio) {
+  const t = d.tasaExt || 0, c2 = (x) => Math.round(x * 100) / 100;
+  const ext = (n, cuando, que, base) => ({ n, cuando, que, base: c2(base), comision: c2(base * t), monto: c2(base * (1 + t)) });
+  const p1 = ext("1.er pago", "Al ganar la subasta o comprar el vehículo", "Vehículo e impuestos y factura de compra (100%)", d.vehiculo + d.factura);
+  const p2 = ext("2.º pago", "Antes del embarque en EE.UU.", "Gastos logísticos y transporte naviero", d.logistica + d.nav);
+  const totExt = d.vehiculo + d.factura + d.logistica + d.nav + d.reparacion + d.cig + d.pagoExt;
+  const m3 = c2(totExt - p1.monto - p2.monto), b3 = c2(d.reparacion + d.cig);
+  const p3 = { n: "3.er pago", cuando: "Con el vehículo en Iquique, Chile", que: d.reparacion > 0 ? "Reparación y transporte a Santa Cruz" : "Transporte a Santa Cruz", base: b3, comision: c2(m3 - b3), monto: m3 };
+  const m4 = c2(d.ga + d.ice + d.iva + d.despachante + d.almacenaje);
+  const p4 = { n: "4.º pago", cuando: "Al llegar a la aduana en Bolivia", que: "Tributos de aduana, despachante y almacenaje", base: m4, comision: 0, monto: m4 };
+  const m5 = c2(precio - p1.monto - p2.monto - p3.monto - p4.monto);
+  const p5 = { n: "5.º pago", cuando: "A la entrega en Santa Cruz", que: "Gestión y servicio de importación Vascruz", base: m5, comision: 0, monto: m5 };
+  return [p1, p2, p3, p4, p5];
 }
 
 export function iniciarEEUU(x) {
@@ -193,7 +218,7 @@ export function iniciarEEUU(x) {
     const box = $("#eu-res"), r = calculo();
     if (!r) { box.innerHTML = `<p class="muted" style="margin:0">Elija un vehículo para ver el precio.</p>`; return; }
     if (r.faltan.length) { box.innerHTML = `<h2 style="margin:0 0 6px;color:#a3261b">Sin precio todavía</h2><p style="margin:0">Falta: ${r.faltan.map(esc).join("; ")}.</p>`; return; }
-    const pg = pagos(r.precio), fila = (t, m, b) => `<tr><td>${b ? "<b>" : ""}${t}${b ? "</b>" : ""}</td><td class="num">${b ? "<b>" : ""}${m}${b ? "</b>" : ""}</td></tr>`;
+    const pl = planEEUU(detalleEEUU(r, S.g), r.precio), fila = (t, m, b) => `<tr><td>${b ? "<b>" : ""}${t}${b ? "</b>" : ""}</td><td class="num">${b ? "<b>" : ""}${m}${b ? "</b>" : ""}</td></tr>`;
     const interno = admin() ? `<div class="tbl" style="margin-top:12px"><table><tbody>
         ${fila("Costo hasta la aduana boliviana" + (r.reparacion ? ` (incluye reparación ${usd(r.reparacion)})` : ""), usd(r.hasta))}
         ${fila(`Valor en aduana: el mayor entre la compra y la Aduana × ${r.factor.toLocaleString("es-BO")}`, usd(r.valorAduana))}
@@ -206,7 +231,8 @@ export function iniciarEEUU(x) {
       </tbody></table></div>
       <p style="margin:10px 0 0;color:#a3261b"><b>Uso interno:</b> utilidad Vascruz ${usd(r.utilidad)}${r.relacion !== null && r.relacion < 0.7 ? " · la compra es el " + Math.round(r.relacion * 100) + "% del precio de la Aduana: los tributos se calculan sobre el precio de la Aduana" : ""}</p>` : "";
     box.innerHTML = `<div class="eyebrow">Resultado</div><h2 style="margin:4px 0 6px">Precio puesto en Santa Cruz: ${usd(r.precio)}</h2>
-      <div class="plan"><div>Reserva 50%<b>${usd(pg[0])}</b></div><div>Embarque 30%<b>${usd(pg[1])}</b></div><div>Iquique 20%<b>${usd(pg[2])}</b></div></div>${interno}`;
+      <div class="tbl" style="margin-top:10px"><table><thead><tr><th>Plan de pagos</th><th>Momento</th><th class="num">Monto</th></tr></thead><tbody>
+        ${pl.map(x => `<tr><td><b>${x.n}</b><br><span class="muted">${esc(x.que)}${x.comision ? " + comisión por pago al exterior (" + usd(x.comision) + ")" : ""}</span></td><td>${esc(x.cuando)}</td><td class="num"><b>${usd(x.monto)}</b></td></tr>`).join("")}</tbody></table></div>${interno}`;
   }
   $("#eu-sel").onchange = () => elegir(true);
   for (const id of ["#eu-precio", "#eu-rep", "#eu-extra", "#eu-desc", "#eu-nombre", "#eu-anio", "#eu-aduana", "#eu-ga", "#eu-ice"]) $(id).oninput = calcular;
@@ -230,7 +256,7 @@ export function iniciarEEUU(x) {
           cliente_nombre: cliente, cliente_doc: $("#eu-doc").value.trim(), cliente_tel: tel, nota: $("#eu-nota").value.trim(),
           vehiculo: { marca: v.marca || "", modelo: [v.modelo, v.version].filter(Boolean).join(" "), version: "", anio: v.anio || "", estado: v.estado || "",
             millas: v.millas || null, comb: v.comb || "", carr: v.carr || "", colores: v.colores || "", foto: v.foto || "" },
-          con_reparacion: r.reparacion > 0, precio: r.precio, pagos: pagos(r.precio), unidades: 1,
+          con_reparacion: r.reparacion > 0, precio: r.precio, plan: planEEUU(detalleEEUU(r, S.g), r.precio), unidades: 1,
           ...(conDetalle ? { detalle: detalleEEUU(r, S.g) } : {}),
         });
         const url = location.origin + location.pathname.replace(/acceso\.html$/, "") + "eeuu.html?id=" + ref.id;
