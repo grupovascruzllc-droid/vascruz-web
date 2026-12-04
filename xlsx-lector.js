@@ -109,7 +109,9 @@ function buildEEUU(par, eu) {
     var t = function (c) { return textOrNull(cell(eu, r, c)); };
     vehiculos.push({ id: t(1) || ("EU-" + r), marca: t(2), modelo: t(3), version: t(4), anio: t(5), estado: t(6), millas: num(cell(eu, r, 7)),
       comb: t(8), carr: t(9), precio: num(cell(eu, r, 11)), colores: t(14), foto: t(16), ga: num(cell(eu, r, 17)), ice: num(cell(eu, r, 18)),
-      publicar: isYes(cell(eu, r, 19)), mostrar: isYes(cell(eu, r, 20)), venta: t(21), aduana: num(cell(eu, r, 30)), anioAduana: t(31) });
+      publicar: isYes(cell(eu, r, 19)), mostrar: isYes(cell(eu, r, 20)), venta: t(21), aduana: num(cell(eu, r, 30)), anioAduana: t(31),
+      // AJ "Cargado el": fecha de Excel (hora de Bolivia, UTC-4) → milisegundos; la oferta vence a las 48 h
+      cargado: typeof cell(eu, r, 36) === "number" ? Math.round((cell(eu, r, 36) - 25569) * 864e5 + 4 * 36e5) : null });
   }
   return { param: p, vehiculos: vehiculos };
 }

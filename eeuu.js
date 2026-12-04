@@ -9,6 +9,10 @@
 const vacio = (v) => v === "" || v === null || v === undefined || !isFinite(Number(v));
 const num = (v) => (vacio(v) ? 0 : Number(v));
 const r2 = (x) => Math.round(x * 100) / 100;
+// Las ofertas de subasta duran 48 horas desde que se cargan en el Excel (columna AJ de la Base EE.UU.); después se ocultan solas.
+export const VIGENCIA_H = 48;
+const vence = (v) => (v && typeof v.cargado === "number" ? v.cargado + VIGENCIA_H * 36e5 : null);
+const vigente = (v) => { const t = vence(v); return t === null || Date.now() < t; };
 
 export const GASTOS_EEUU = [
   ["fac", "Factura de compra (% sobre la compra)", "%"],
@@ -126,7 +130,7 @@ export function iniciarEEUU(x) {
     }
     msg($("#eu-aviso"), "", "");
     if (!Object.keys(S.g).length) S.g = { ...S.datos.param };
-    const lista = (S.datos.vehiculos || []).filter(v => v.venta !== "Vendido");
+    const lista = (S.datos.vehiculos || []).filter(v => v.venta !== "Vendido" && vigente(v));
     const antes = $("#eu-sel").value;
     $("#eu-sel").innerHTML = `<option value="">— Elija un vehículo —</option>` +
       lista.map(v => `<option value="${esc(v.id)}">${esc(nombreEU(v))}${v.venta === "Reservado" ? " · reservado" : ""}</option>`).join("") +
@@ -148,7 +152,9 @@ export function iniciarEEUU(x) {
     const v = actual();
     $("#eu-otro").hidden = $("#eu-sel").value !== OTRO;
     if (nuevo) { $("#eu-precio").value = v && v.precio ? v.precio : ""; $("#eu-rep").value = 0; }
-    $("#eu-datos").textContent = v ? [v.estado, v.comb, v.carr, v.millas ? v.millas.toLocaleString("es-BO") + " millas" : "", v.colores].filter(Boolean).join(" · ") : "";
+    const t = vence(v);
+    $("#eu-datos").textContent = v ? [v.estado, v.comb, v.carr, v.millas ? v.millas.toLocaleString("es-BO") + " millas" : "", v.colores,
+      t ? "oferta vigente hasta el " + new Date(t).toLocaleString("es-BO", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""].filter(Boolean).join(" · ") : "";
     calcular();
   }
   function pintarGastos() {
