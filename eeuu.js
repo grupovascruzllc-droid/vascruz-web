@@ -38,7 +38,8 @@ export function factorDepreciacion(anio, dep, hoy = new Date()) {
 }
 
 // v = { precio, anio, aduana, ga, ice }; g = gastos (los del Excel o los cambiados por el administrador); P = param general (pctTransp, iva, redondeo)
-export function calcularEEUU({ v, g, P, dep, reparacion = 0, descuento = 0 }) {
+// extra = ganancia extra de Vascruz (p. ej. oferta comprada barata que se vende más cara): se suma solo al precio, sin tributos ni comisiones.
+export function calcularEEUU({ v, g, P, dep, reparacion = 0, descuento = 0, extra = 0 }) {
   const faltan = [];
   const K = num(v.precio);
   if (!(K > 0)) faltan.push("precio de compra");
@@ -57,11 +58,11 @@ export function calcularEEUU({ v, g, P, dep, reparacion = 0, descuento = 0 }) {
   const ga = cif * v.ga, ice = (cif + ga) * v.ice, iva = (cif + ga + ice) * P.iva, trib = ga + ice + iva;
   const aduana = trib + g.marg;
   const costo = hasta + aduana + g.desp + g.alm;
-  const desc = Math.max(0, num(descuento)), red = P.redondeo || 10;
-  const precio = Math.ceil(Math.round((costo + g.gest + g.ases - desc) * 1e6) / 1e6 / red) * red;
+  const desc = Math.max(0, num(descuento)), red = P.redondeo || 10, ext = Math.max(0, num(extra));
+  const precio = Math.ceil(Math.round((costo + g.gest + g.ases + ext - desc) * 1e6) / 1e6 / red) * red;
   return { faltan, compra: K, factura: r2(fac), giro: r2(giro), hasta: r2(hasta), reparacion: rep, factor: f, valorAduana: r2(valor),
     cif: r2(cif), ga: r2(ga), ice: r2(ice), iva: r2(iva), tributos: r2(trib), tasaGA: v.ga, tasaICE: v.ice, tasaIVA: P.iva, margen: g.marg, pagoAduana: r2(aduana), costo: r2(costo),
-    gestion: g.gest + g.ases, descuento: desc, precio, utilidad: r2(precio - costo - g.ases), relacion: num(v.aduana) * f > 0 ? K / (num(v.aduana) * f) : null };
+    gestion: g.gest + g.ases, extra: ext, descuento: desc, precio, utilidad: r2(precio - costo - g.ases), relacion: num(v.aduana) * f > 0 ? K / (num(v.aduana) * f) : null };
 }
 
 const nombreEU = (v) => [v.marca, v.modelo, v.version].filter(Boolean).join(" ") + (v.anio ? " (" + v.anio + ")" : "");
@@ -86,6 +87,10 @@ export const HTML_EEUU = `
     <div class="row2">
       <div><label for="eu-precio">Precio de subasta u oferta (USD)</label><input id="eu-precio" type="number" min="0" step="any"></div>
       <div><label for="eu-rep">Costo de reparación (USD) <span class="muted">(se suma aparte)</span></label><input id="eu-rep" type="number" min="0" step="any" value="0"></div>
+    </div>
+    <div class="eu-adm" hidden style="margin-top:4px">
+      <label for="eu-extra">Ganancia extra de Vascruz (USD) <span class="muted">(solo administrador: se suma al precio sin tributos; en la detallada va dentro de "Gestión y servicio")</span></label>
+      <input id="eu-extra" type="number" min="0" step="any" value="0" style="max-width:220px;background:#fff8dc;color:#141414">
     </div>
     <p class="muted" id="eu-datos" style="margin:10px 0 0"></p>
   </div>
@@ -163,7 +168,7 @@ export function iniciarEEUU(x) {
   function elegir(nuevo) {
     const v = actual();
     $("#eu-otro").hidden = $("#eu-sel").value !== OTRO;
-    if (nuevo) { $("#eu-precio").value = v && v.precio ? v.precio : ""; $("#eu-rep").value = 0; }
+    if (nuevo) { $("#eu-precio").value = v && v.precio ? v.precio : ""; $("#eu-rep").value = 0; $("#eu-extra").value = 0; }
     const t = vence(v);
     $("#eu-datos").textContent = v ? [v.estado, v.comb, v.carr, v.millas ? v.millas.toLocaleString("es-BO") + " millas" : "", v.colores,
       t ? "oferta vigente hasta el " + new Date(t).toLocaleString("es-BO", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""].filter(Boolean).join(" · ") : "";
@@ -182,7 +187,7 @@ export function iniciarEEUU(x) {
   }
   function calculo() {
     const v = vehiculo(); if (!v) return null;
-    return calcularEEUU({ v, g: S.g, P: x.PARAM(), dep: S.datos.param.dep, reparacion: $("#eu-rep").value, descuento: admin() ? $("#eu-desc").value : 0 });
+    return calcularEEUU({ v, g: S.g, P: x.PARAM(), dep: S.datos.param.dep, reparacion: $("#eu-rep").value, descuento: admin() ? $("#eu-desc").value : 0, extra: admin() ? $("#eu-extra").value : 0 });
   }
   function calcular() {
     const box = $("#eu-res"), r = calculo();
@@ -197,14 +202,14 @@ export function iniciarEEUU(x) {
         ${fila(`IVA importación ${pct(r.tasaIVA)}`, usd(r.iva))}${fila("Total tributos", usd(r.tributos), true)}${fila("Margen de error de aduana", usd(r.margen))}
         ${fila("Total a pagar en aduana", usd(r.pagoAduana), true)}${fila("Despachante y almacenaje", usd(num(S.g.desp) + num(S.g.alm)))}
         ${fila("Costo puesto en Santa Cruz", usd(r.costo), true)}${fila("Gestión Vascruz + asesor", usd(r.gestion))}
-        ${r.descuento ? fila("Descuento", "-" + usd(r.descuento)) : ""}
+        ${r.extra ? fila("Ganancia extra de Vascruz (sin tributos)", usd(r.extra)) : ""}${r.descuento ? fila("Descuento", "-" + usd(r.descuento)) : ""}
       </tbody></table></div>
       <p style="margin:10px 0 0;color:#a3261b"><b>Uso interno:</b> utilidad Vascruz ${usd(r.utilidad)}${r.relacion !== null && r.relacion < 0.7 ? " · la compra es el " + Math.round(r.relacion * 100) + "% del precio de la Aduana: los tributos se calculan sobre el precio de la Aduana" : ""}</p>` : "";
     box.innerHTML = `<div class="eyebrow">Resultado</div><h2 style="margin:4px 0 6px">Precio puesto en Santa Cruz: ${usd(r.precio)}</h2>
       <div class="plan"><div>Reserva 50%<b>${usd(pg[0])}</b></div><div>Embarque 30%<b>${usd(pg[1])}</b></div><div>Iquique 20%<b>${usd(pg[2])}</b></div></div>${interno}`;
   }
   $("#eu-sel").onchange = () => elegir(true);
-  for (const id of ["#eu-precio", "#eu-rep", "#eu-desc", "#eu-nombre", "#eu-anio", "#eu-aduana", "#eu-ga", "#eu-ice"]) $(id).oninput = calcular;
+  for (const id of ["#eu-precio", "#eu-rep", "#eu-extra", "#eu-desc", "#eu-nombre", "#eu-anio", "#eu-aduana", "#eu-ga", "#eu-ice"]) $(id).oninput = calcular;
   $("#eu-estado").onchange = calcular;
 
   $("#f-eu").onsubmit = (e) => { e.preventDefault(); const mm = $("#m-eu"), r = calculo(), v = vehiculo(), cliente = $("#eu-cliente").value.trim();
