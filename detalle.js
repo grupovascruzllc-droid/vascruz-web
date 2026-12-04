@@ -26,7 +26,9 @@ export function filasDetalle(d) {
   let t = null;
   if (typeof d.iva === "number" && typeof d.ice === "number" && typeof d.ga === "number") {
     const b = d.base || 0;
-    t = { ga: d.ga, ice: d.ice, iva: d.iva,
+    // Montos a centavos y el IVA cierra la suma: las líneas siempre suman exactamente el total de tributos.
+    const ga = r2(d.ga), ice = r2(d.ice);
+    t = { ga, ice, iva: r2(r2(d.ga + d.ice + d.iva) - ga - ice),
       tGA: typeof d.gaR === "number" ? d.gaR : b ? d.ga / b : 0,
       tICE: typeof d.iceR === "number" ? d.iceR : b + d.ga ? d.ice / (b + d.ga) : 0 };
   } else if (typeof d.gaR === "number" && typeof d.iceR === "number" && d.tributos > 0) {
