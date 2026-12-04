@@ -1,6 +1,6 @@
 // Generado automáticamente desde el Excel de Vascruz con "Actualizar web". No editar a mano.
 window.VASCRUZ_CATALOGO = {
- "actualizado": "2026-12-04T20:03:02Z",
+ "actualizado": "2026-12-04T21:49:35Z",
  "modelos": [
   {
    "id": 1,
@@ -757,6 +757,62 @@ window.VASCRUZ_CATALOGO = {
     "carga": "Carga rápida (lenta opcional) · CLTC 450 km",
     "destacado": "Carga útil 5 t · plataforma plana · ABS"
    }
+  },
+  {
+   "id": 32,
+   "marca": "FOTON",
+   "modelo": "Aumark Zhilan ES 5T",
+   "version": "Furgón (caja cerrada) · 165 kWh · 4x2",
+   "anio": "2026",
+   "tec": "BEV",
+   "tipo": "Camión furgón",
+   "cat": "Camión",
+   "ga": 0,
+   "ice": 0,
+   "cont": 0,
+   "autonomia": 450,
+   "colores": "Blanco o amarillo (otros colores a consultar)",
+   "precio": null,
+   "foto": "img/autos/32_FOTON_Furgon.jpg",
+   "ficha": {
+    "bateria": "165 kWh LFP (CATL)",
+    "bateria_destacado": "165 kWh",
+    "potencia": "Motor síncrono de imanes permanentes · 65 kW nominal / 120 kW máx.",
+    "potencia_destacado": "120 kW",
+    "traccion": "Trasera (4x2)",
+    "dimensiones": "5.995 × 2.060 × 2.940 mm (furgón)",
+    "distancia_ejes": "3.360 mm",
+    "carga": "Carga rápida (lenta opcional) · CLTC 450 km",
+    "destacado": "Carga útil 5 t · caja furgón 4,14 × 1,96 m · ABS"
+   }
+  },
+  {
+   "id": 33,
+   "marca": "FOTON",
+   "modelo": "Aumark Zhilan ES 5T",
+   "version": "Frigorífico (equipo de frío -25 °C) · 165 kWh · 4x2",
+   "anio": "2026",
+   "tec": "BEV",
+   "tipo": "Camión frigorífico",
+   "cat": "Camión",
+   "ga": 0,
+   "ice": 0,
+   "cont": 0,
+   "autonomia": 450,
+   "colores": "Blanco o amarillo (otros colores a consultar)",
+   "precio": null,
+   "foto": "img/autos/32_FOTON_Furgon.jpg",
+   "ficha": {
+    "bateria": "165 kWh LFP (CATL)",
+    "bateria_destacado": "165 kWh",
+    "potencia": "Motor síncrono de imanes permanentes · 65 kW nominal / 120 kW máx.",
+    "potencia_destacado": "120 kW",
+    "traccion": "Trasera (4x2)",
+    "dimensiones": "5.995 × 2.060 × 2.940 mm (alto del furgón; confirmar con equipo de frío)",
+    "distancia_ejes": "3.360 mm",
+    "carga": "Carga rápida (lenta opcional) · CLTC 450 km",
+    "destacado": "Carga útil 5 t · caja frigorífica con equipo -25 °C · ABS"
+   }
   }
  ],
  "fotos_origen": {
@@ -790,6 +846,7 @@ window.VASCRUZ_CATALOGO = {
   "28_Toyota_BZ5.jpg": "def6c6186220c7c19876118e21397c16fb145aef",
   "29_ZNA_Z11A.jpg": "b1baac9ad048cf2e30e55aa3f84d752c2c0f7416",
   "30_ZNA_Z22A.jpg": "b1baac9ad048cf2e30e55aa3f84d752c2c0f7416",
-  "31_FOTON_Aumark.jpg": "3660bf43a3a9d6bc884d8b993f8b64ecbf1762e0"
+  "31_FOTON_Aumark.jpg": "3660bf43a3a9d6bc884d8b993f8b64ecbf1762e0",
+  "32_FOTON_Furgon.jpg": "fbf58fd8f51f99b90015300d9f9e4ce0d17d2ea5"
  }
 };
