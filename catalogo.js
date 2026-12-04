@@ -1,6 +1,6 @@
 // Generado automáticamente desde el Excel de Vascruz con "Actualizar web". No editar a mano.
 window.VASCRUZ_CATALOGO = {
- "actualizado": "2026-12-03T00:55:22Z",
+ "actualizado": "2026-12-04T20:03:02Z",
  "modelos": [
   {
    "id": 1,
@@ -684,7 +684,7 @@ window.VASCRUZ_CATALOGO = {
    "tipo": "Pickup cabina simple",
    "cat": "Camioneta",
    "ga": 0.05,
-   "ice": 0,
+   "ice": 0.05,
    "cont": null,
    "autonomia": null,
    "colores": "Blanco (otros colores a consultar)",
@@ -712,7 +712,7 @@ window.VASCRUZ_CATALOGO = {
    "tipo": "Pickup cabina simple",
    "cat": "Camioneta",
    "ga": 0.05,
-   "ice": 0,
+   "ice": 0.05,
    "cont": null,
    "autonomia": null,
    "colores": "Blanco (otros colores a consultar)",
