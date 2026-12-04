@@ -1,6 +1,6 @@
 // Generado automáticamente desde el Excel de Vascruz con "Actualizar web". No editar a mano.
 window.VASCRUZ_CATALOGO = {
- "actualizado": "2026-12-04T21:49:35Z",
+ "actualizado": "2026-12-04T22:20:47Z",
  "modelos": [
   {
    "id": 1,
@@ -813,6 +813,90 @@ window.VASCRUZ_CATALOGO = {
     "carga": "Carga rápida (lenta opcional) · CLTC 450 km",
     "destacado": "Carga útil 5 t · caja frigorífica con equipo -25 °C · ABS"
    }
+  },
+  {
+   "id": 34,
+   "marca": "FOTON",
+   "modelo": "Xiangling M2 EV",
+   "version": "Plataforma · 66,5 kWh · 4x2",
+   "anio": "2026",
+   "tec": "BEV",
+   "tipo": "Camión plataforma",
+   "cat": "Camión",
+   "ga": 0,
+   "ice": 0,
+   "cont": 3,
+   "autonomia": 320,
+   "colores": "Blanco o amarillo (otros colores a consultar)",
+   "precio": null,
+   "foto": "img/autos/34_FOTON_Xiangling_Plataforma.jpg",
+   "ficha": {
+    "bateria": "66,53 kWh LFP (EVE)",
+    "bateria_destacado": "66,53 kWh",
+    "potencia": "Motor síncrono de imanes permanentes · 45 kW nominal / 90 kW máx. · 205 N·m",
+    "potencia_destacado": "90 kW",
+    "traccion": "Trasera (4x2)",
+    "dimensiones": "5.840 × 1.850 × 2.055 mm (plataforma)",
+    "distancia_ejes": "3.300 mm",
+    "carga": "Carga rápida 0,6 h · lenta 10 h · CLTC 320 km",
+    "destacado": "Carga útil 2 t · plataforma 3,99 × 1,76 m · ABS"
+   }
+  },
+  {
+   "id": 35,
+   "marca": "FOTON",
+   "modelo": "Xiangling M2 EV",
+   "version": "Furgón (caja cerrada) · 66,5 kWh · 4x2",
+   "anio": "2026",
+   "tec": "BEV",
+   "tipo": "Camión furgón",
+   "cat": "Camión",
+   "ga": 0,
+   "ice": 0,
+   "cont": 2,
+   "autonomia": 320,
+   "colores": "Blanco o amarillo (otros colores a consultar)",
+   "precio": null,
+   "foto": "img/autos/35_FOTON_Xiangling_Furgon.jpg",
+   "ficha": {
+    "bateria": "66,53 kWh LFP (EVE)",
+    "bateria_destacado": "66,53 kWh",
+    "potencia": "Motor síncrono de imanes permanentes · 45 kW nominal / 90 kW máx. · 205 N·m",
+    "potencia_destacado": "90 kW",
+    "traccion": "Trasera (4x2)",
+    "dimensiones": "5.840 × 1.850 × 2.620 mm (furgón)",
+    "distancia_ejes": "3.300 mm",
+    "carga": "Carga rápida 0,6 h · lenta 10 h · CLTC 320 km",
+    "destacado": "Carga útil 2 t · caja furgón 3,99 × 1,76 m · ABS"
+   }
+  },
+  {
+   "id": 36,
+   "marca": "FOTON",
+   "modelo": "Xiangling M2 EV",
+   "version": "Frigorífico (equipo de frío +18 a -18 °C) · 66,5 kWh · 4x2",
+   "anio": "2026",
+   "tec": "BEV",
+   "tipo": "Camión frigorífico",
+   "cat": "Camión",
+   "ga": 0,
+   "ice": 0,
+   "cont": 2,
+   "autonomia": 320,
+   "colores": "Blanco o amarillo (otros colores a consultar)",
+   "precio": null,
+   "foto": "img/autos/36_FOTON_Xiangling_Frigorifico.jpg",
+   "ficha": {
+    "bateria": "66,53 kWh LFP (EVE)",
+    "bateria_destacado": "66,53 kWh",
+    "potencia": "Motor síncrono de imanes permanentes · 45 kW nominal / 90 kW máx. · 205 N·m",
+    "potencia_destacado": "90 kW",
+    "traccion": "Trasera (4x2)",
+    "dimensiones": "5.840 × 1.850 × 2.620 mm (alto del furgón; confirmar con equipo de frío)",
+    "distancia_ejes": "3.300 mm",
+    "carga": "Carga rápida 0,6 h · lenta 10 h · CLTC 320 km",
+    "destacado": "Carga útil 2 t · caja frigorífica +18 a -18 °C · ABS"
+   }
   }
  ],
  "fotos_origen": {
@@ -847,6 +931,9 @@ window.VASCRUZ_CATALOGO = {
   "29_ZNA_Z11A.jpg": "b1baac9ad048cf2e30e55aa3f84d752c2c0f7416",
   "30_ZNA_Z22A.jpg": "b1baac9ad048cf2e30e55aa3f84d752c2c0f7416",
   "31_FOTON_Aumark.jpg": "3660bf43a3a9d6bc884d8b993f8b64ecbf1762e0",
-  "32_FOTON_Furgon.jpg": "fbf58fd8f51f99b90015300d9f9e4ce0d17d2ea5"
+  "32_FOTON_Furgon.jpg": "fbf58fd8f51f99b90015300d9f9e4ce0d17d2ea5",
+  "34_FOTON_Xiangling_Plataforma.jpg": "69bd62cd8d8a7e13191fe1221179da91a87f5b64",
+  "35_FOTON_Xiangling_Furgon.jpg": "f52c89cf003a4b6600ea6b62ec0c99485b7b41c7",
+  "36_FOTON_Xiangling_Frigorifico.jpg": "6b493e2b864e2a41ed0cbbfd1ddf52316597168f"
  }
 };
