@@ -108,7 +108,7 @@ try {
   const fmt = (d) => d.toLocaleDateString("es-BO", { day: "2-digit", month: "long", year: "numeric" });
   const vence = new Date(fch.getTime() + (p.validez_dias || 7) * 864e5);
   const pg = p.pagos || [];
-  document.title = `Cotización ${p.numero} — Contenedor de ${U} vehículos | Vascruz`;
+  document.title = `${params.get("v") === "aduana" ? "Liquidación de aduana" : "Cotización"} ${p.numero} — Contenedor de ${U} vehículos | Vascruz`;
   const telAs = telWa(p.asesor_tel) || "59177006107";
   document.getElementById("wa").href = `https://wa.me/${telAs}?text=${encodeURIComponent("Hola, tengo una consulta sobre la cotización por contenedor " + p.numero + ".")}`;
   document.getElementById("bar").hidden = false;
@@ -143,6 +143,44 @@ try {
 
   // Opción "contenedor completo" (?v=completo): totales de todo el contenedor y, al final, el costo por vehículo.
   const completo = params.get("v") === "completo";
+  // Opción "liquidación de aduana" (?v=aduana): solo lo que se paga en aduana, por tipo de vehículo.
+  // Se recalcula desde la base CIF guardada, así sirve aunque la cotización se haya hecho sin aduana.
+  const liq = params.get("v") === "aduana";
+  const pctTxt = (x) => String(Math.round(x * 10000) / 100).replace(".", ",") + "%";
+  const LQ = L.map(l => {
+    const base = Number(l.base) || 0, fob = Number(l.fob) || 0, seg = Number(l.seguro) || 0;
+    const transp = (Number(l.flete) || 0) + (Number(l.cig) || 0), diez = base - fob - seg;
+    const gaP = Number(l.ga_pct) || 0, iceP = Number(l.ice_pct) || 0;
+    const usar = Number(l.tributos) > 0;
+    const ga = usar ? Number(l.ga) || 0 : base * gaP;
+    const ice = usar ? Number(l.ice) || 0 : (base + ga) * iceP;
+    const ivaP = usar && Number(l.iva) > 0 ? Number(l.iva) / (base + ga + ice) : 0.1494;
+    const iva = usar ? Number(l.iva) || 0 : (base + ga + ice) * ivaP;
+    const trib = ga + ice + iva, desp = Number(l.aduana) || 0;
+    return { ...l, transp, diez, pctT: transp > 0 ? diez / transp : 0, gaP, iceP, ivaP, ga, ice, iva, trib, desp, porUnidad: trib + desp };
+  });
+  const hayDesp = LQ.some(l => l.desp > 0), hayIce = LQ.some(l => l.ice > 0);
+  const totLq = LQ.reduce((a, l) => a + l.porUnidad * l.cant, 0);
+  const filaLq = (t, f, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td>${t}</td>${LQ.map(l => `<td>${f(l)}</td>`).join("")}</tr>`;
+  const bloqueAduana = `<h3>Liquidación estimada de aduana por tipo de vehículo (USD por unidad)</h3>
+    <div class="tbl"><table class="det"><thead><tr><th>Concepto</th>${LQ.map(l => `<th>${esc(l.nombre)}</th>`).join("")}</tr></thead><tbody>
+      ${filaLq("Valor FOB del vehículo", l => usd(l.fob))}
+      ${filaLq("Flete marítimo (parte del contenedor)", l => usd(l.flete))}
+      ${filaLq("Transporte terrestre Iquique → Santa Cruz", l => usd(l.cig))}
+      ${filaLq("Transporte total", l => usd(l.transp))}
+      ${filaLq("10% del transporte (para la base)", l => usd(l.diez))}
+      ${filaLq("Seguro", l => usd(l.seguro))}
+      ${filaLq("Valor CIF (base imponible) = FOB + 10% transporte + seguro", l => usd(l.base), "sub")}
+      ${filaLq("GA — gravamen arancelario (sobre CIF)", l => usd(l.ga) + ` <span style="color:var(--muted)">(${pctTxt(l.gaP)})</span>`)}
+      ${hayIce ? filaLq("ICE (sobre CIF + GA)", l => usd(l.ice) + ` <span style="color:var(--muted)">(${pctTxt(l.iceP)})</span>`) : ""}
+      ${filaLq("IVA importación (sobre CIF + GA + ICE)", l => usd(l.iva) + ` <span style="color:var(--muted)">(${pctTxt(l.ivaP)})</span>`)}
+      ${filaLq("Total tributos aduaneros", l => usd(l.trib), "sub")}
+      ${hayDesp ? filaLq("Agencia despachante y almacenaje en aduana", l => usd(l.desp)) : ""}
+      ${hayDesp ? filaLq("Total a pagar en aduana por vehículo", l => usd(l.porUnidad), "sub") : ""}
+      ${filaLq("Cantidad", l => l.cant)}
+      ${filaLq("Total por tipo de vehículo", l => usd(l.porUnidad * l.cant), "gran")}
+    </tbody></table></div>
+    <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0">Base imponible CIF = FOB + 10% del transporte (flete marítimo + transporte terrestre) + seguro. El GA se calcula sobre el CIF; el ICE sobre CIF + GA; el IVA sobre CIF + GA + ICE.</p>`;
   const tot = (k) => L.reduce((a, l) => a + (Number(l[k]) || 0) * (Number(l.cant) || 0), 0);
   const conceptos = [
     ["Compra de los vehículos en China (FOB)", "fob"],
@@ -176,7 +214,7 @@ try {
   out.innerHTML = `<div class="hoja">
     <div class="top"><img src="img/logo-sm.png" alt="Vascruz Import &amp; Export SRL">
       <div class="emp"><b>Vascruz Import &amp; Export SRL</b><br>Av. Grigotá B/El Parí, Calle Guariyú #132, entre 2do y 3er anillo · Santa Cruz de la Sierra<br>Cel./WhatsApp: +591 77006107 · grupovascruzllc@gmail.com · vascruz.com</div></div>
-    <div class="tit"><h1>COTIZACIÓN POR CONTENEDOR · ${U} ${U === 1 ? "VEHÍCULO" : "VEHÍCULOS"}</h1><div class="num">N.° ${esc(p.numero)}</div></div>
+    <div class="tit"><h1>${liq ? "LIQUIDACIÓN DE ADUANA" : "COTIZACIÓN POR CONTENEDOR"} · ${U} ${U === 1 ? "VEHÍCULO" : "VEHÍCULOS"}</h1><div class="num">N.° ${esc(p.numero)}</div></div>
     <div class="meta">
       <div><span>Cliente:</span> <b>${esc(p.cliente_nombre)}</b></div><div><span>Fecha:</span> ${fmt(fch)}</div>
       ${p.cliente_doc ? `<div><span>CI / NIT:</span> ${esc(p.cliente_doc)}</div>` : ""}${p.cliente_tel ? `<div><span>Celular:</span> ${esc(p.cliente_tel)}</div>` : ""}
@@ -184,8 +222,11 @@ try {
     </div>
     <div class="autos">${L.map(l => `<div class="auto">${l.foto ? `<img src="${esc(l.foto)}" alt="" crossorigin="anonymous">` : ""}
       <div class="tx"><span class="eyebrow">${esc(tecTxt(l.tec))}${l.tipo ? " · " + esc(l.tipo) : ""}</span><b>${esc(l.nombre)}</b>
-        <div class="pr">${completo ? `<span>${l.cant} ${l.cant === 1 ? "unidad" : "unidades"}</span>` : `<span>${l.cant} × ${usd(l.precio)}</span><span>${usd(l.total)}</span>`}</div></div></div>`).join("")}</div>
-    ${completo ? bloqueCompleto : p.mostrar_desglose ? desglose : ""}
+        <div class="pr">${completo || liq ? `<span>${l.cant} ${l.cant === 1 ? "unidad" : "unidades"}</span>` : `<span>${l.cant} × ${usd(l.precio)}</span><span>${usd(l.total)}</span>`}</div></div></div>`).join("")}</div>
+    ${liq ? bloqueAduana : completo ? bloqueCompleto : p.mostrar_desglose ? desglose : ""}
+    ${liq ? `<div class="total"><span>Total estimado a pagar en aduana (${U} ${U === 1 ? "vehículo" : "vehículos"})</span><b>${usd(Math.round(totLq))}</b></div>
+    <div class="cond">• Liquidación referencial en dólares americanos. La aduana liquida con su propio valor referencial y el tipo de cambio oficial del día, por lo que el monto final puede variar.<br>
+      • Las tasas de GA e ICE dependen de la partida arancelaria de cada vehículo. No constituye factura ni contrato.</div>` : `
     <div class="total"><span>Total del contenedor puesto en Santa Cruz de la Sierra</span><b>${usd(p.precio)}</b></div>
     <table class="plan"><tr><th>Plan de pagos</th><th>Momento</th><th>Monto</th></tr>
       ${Array.isArray(p.plan_pagos) && p.plan_pagos.length
@@ -197,12 +238,12 @@ try {
     <div class="cond">• Cotización referencial en dólares americanos, sujeta a variación de flete, gastos portuarios y tributos al momento de la nacionalización.<br>
       • Precio por vehículo puesto en Santa Cruz de la Sierra, importando los ${U} vehículos juntos en un mismo contenedor. Si cambia la cantidad, cambia el precio.<br>
       ${sinTrib ? "• <b>No incluye agencia despachante, almacenaje ni aduana</b> (tributos de importación: GA, ICE e IVA). La nacionalización en Bolivia la cubre el cliente.<br>" : p.sin_aduana ? "• No incluye agencia despachante ni almacenaje en aduana: esos gastos los cubre el cliente en Bolivia.<br>" : ""}
-      • Sujeto a disponibilidad de stock, versión y color al momento de la reserva. No constituye factura ni contrato. Validez: ${p.validez_dias || 7} días calendario.</div>
+      • Sujeto a disponibilidad de stock, versión y color al momento de la reserva. No constituye factura ni contrato. Validez: ${p.validez_dias || 7} días calendario.</div>`}
     <div class="firma"><div><b>${esc(p.asesor_nombre)}</b>Asesor de Vascruz${p.asesor_tel ? " · " + esc(p.asesor_tel) : ""}</div><div style="text-align:right"><b>José María Vásquez Aguado</b>Gerente General — Vascruz Import &amp; Export SRL</div></div>
   </div>`;
 
   const btn = document.getElementById("btn-pdf");
-  const nombreArchivo = "Cotizacion contenedor " + p.numero + ".pdf";
+  const nombreArchivo = (liq ? "Liquidacion aduana " : "Cotizacion contenedor ") + p.numero + ".pdf";
   const hoja = () => out.querySelector(".hoja");
   btn.onclick = async () => {
     const t = btn.textContent; btn.disabled = true; btn.textContent = "Preparando PDF…";

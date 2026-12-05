@@ -783,11 +783,14 @@ $("#f-ct").onsubmit = (e) => { e.preventDefault(); const b = e.target.querySelec
         <div class="actions"><a class="btn btn-gold" href="https://wa.me/${telCli}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
         <a class="btn btn-line" href="${esc(url)}" target="_blank" rel="noopener">Ver por vehículo</a>
         <a class="btn btn-line" href="${esc(url + "&v=completo")}" target="_blank" rel="noopener">Ver contenedor completo</a>
+        <a class="btn btn-line" href="${esc(url + "&v=aduana")}" target="_blank" rel="noopener">Ver liquidación de aduana</a>
         <a class="btn btn-line" href="${esc(url + "&imprimir=1")}" target="_blank" rel="noopener">Imprimir / PDF</a>
         <button class="btn btn-line" type="button" id="copiar-ct">Copiar enlace</button>
-        <button class="btn btn-line" type="button" id="copiar-ct2">Copiar enlace contenedor completo</button></div>`;
+        <button class="btn btn-line" type="button" id="copiar-ct2">Copiar enlace contenedor completo</button>
+        <button class="btn btn-line" type="button" id="copiar-ct3">Copiar enlace liquidación de aduana</button></div>`;
       $("#copiar-ct").onclick = () => navigator.clipboard.writeText(url).then(() => $("#copiar-ct").textContent = "Enlace copiado ✓");
       $("#copiar-ct2").onclick = () => navigator.clipboard.writeText(url + "&v=completo").then(() => $("#copiar-ct2").textContent = "Enlace copiado ✓");
+      $("#copiar-ct3").onclick = () => navigator.clipboard.writeText(url + "&v=aduana").then(() => $("#copiar-ct3").textContent = "Enlace copiado ✓");
       $("#ct-listo").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (err) { msg(mm, errorEs(err), "err"); }
   });
@@ -934,7 +937,7 @@ function filaProf(d, conAsesor) {
   const p = d.data(); const v = p.vehiculo || {};
   return `<tr><td><span class="pill">${esc(p.numero)}</span></td><td>${esc(p.fecha_txt || fecha(p.fecha))}</td>${conAsesor ? `<td>${esc(p.asesor_nombre)}${p.asesor_rol === "socio" ? ` <span class="pill">Socio</span>` : ""}</td>` : ""}
     <td>${esc(p.cliente_nombre)}</td><td>${esc(nombreAuto(v))}</td><td class="num">${usd(p.precio)}</td>
-    <td><div class="actions" style="margin:0;flex-wrap:nowrap"><a class="btn btn-line btn-sm" href="${p.tipo === "contenedor" ? "contenedor" : p.tipo === "eeuu" ? "eeuu" : "proforma"}.html?id=${d.id}" target="_blank" rel="noopener">Abrir</a>${p.tipo === "contenedor" ? `<a class="btn btn-line btn-sm" href="contenedor.html?id=${d.id}&v=completo" target="_blank" rel="noopener">Completo</a>` : ""}${p.detalle ? `<a class="btn btn-line btn-sm" href="${p.tipo === "eeuu" ? "eeuu" : "proforma"}.html?id=${d.id}&v=detalle" target="_blank" rel="noopener">Detallada</a>` : ""}</div></td></tr>`;
+    <td><div class="actions" style="margin:0;flex-wrap:nowrap"><a class="btn btn-line btn-sm" href="${p.tipo === "contenedor" ? "contenedor" : p.tipo === "eeuu" ? "eeuu" : "proforma"}.html?id=${d.id}" target="_blank" rel="noopener">Abrir</a>${p.tipo === "contenedor" ? `<a class="btn btn-line btn-sm" href="contenedor.html?id=${d.id}&v=completo" target="_blank" rel="noopener">Completo</a><a class="btn btn-line btn-sm" href="contenedor.html?id=${d.id}&v=aduana" target="_blank" rel="noopener">Aduana</a>` : ""}${p.detalle ? `<a class="btn btn-line btn-sm" href="${p.tipo === "eeuu" ? "eeuu" : "proforma"}.html?id=${d.id}&v=detalle" target="_blank" rel="noopener">Detallada</a>` : ""}</div></td></tr>`;
 }
 function ordenar(docs) { return docs.sort((a, b) => ((b.data().fecha?.seconds) || 9e12) - ((a.data().fecha?.seconds) || 9e12)); }
 async function misProformas() {
