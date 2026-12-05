@@ -1,6 +1,6 @@
 // Generado automáticamente desde el Excel de Vascruz con "Actualizar web". No editar a mano.
 window.VASCRUZ_CATALOGO = {
- "actualizado": "2026-12-04T22:20:47Z",
+ "actualizado": "2026-12-05T20:41:17Z",
  "modelos": [
   {
    "id": 1,
@@ -897,6 +897,90 @@ window.VASCRUZ_CATALOGO = {
     "carga": "Carga rápida 0,6 h · lenta 10 h · CLTC 320 km",
     "destacado": "Carga útil 2 t · caja frigorífica +18 a -18 °C · ABS"
    }
+  },
+  {
+   "id": 37,
+   "marca": "BYD",
+   "modelo": "T5",
+   "version": "Caja frigorífica · Fortuna híbrido enchufable 55,3 kWh · 4x2",
+   "anio": "2026",
+   "tec": "PHEV",
+   "tipo": "Camión frigorífico",
+   "cat": "Camión",
+   "ga": 0,
+   "ice": 0,
+   "cont": 0,
+   "autonomia": null,
+   "colores": "Blanco (otros colores a consultar)",
+   "precio": null,
+   "foto": "img/autos/37_BYD_T5.jpg",
+   "ficha": {
+    "bateria": "Blade LFP 55,3 kWh",
+    "bateria_destacado": "55,3 kWh",
+    "potencia": "Motor eléctrico 150 kW + generador 1.5T turbo a gasolina (extensor de autonomía)",
+    "potencia_destacado": "150 kW",
+    "traccion": "Trasera (4x2)",
+    "dimensiones": "5.960 × 2.050 × ~3.300 mm (alto con caja estimado; chasis 2.465 mm)",
+    "distancia_ejes": "3.360 mm",
+    "carga": "Carga rápida DC 2C · CLTC 150 km eléctrico / 1.100 km combinados",
+    "destacado": "Caja frigorífica · peso bruto 4.495 kg · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
+   }
+  },
+  {
+   "id": 38,
+   "marca": "BYD",
+   "modelo": "T5",
+   "version": "Caja frigorífica · Fortuna eléctrico 100 kWh · 4x2",
+   "anio": "2026",
+   "tec": "BEV",
+   "tipo": "Camión frigorífico",
+   "cat": "Camión",
+   "ga": 0,
+   "ice": 0,
+   "cont": 0,
+   "autonomia": 300,
+   "colores": "Blanco (otros colores a consultar)",
+   "precio": null,
+   "foto": "img/autos/37_BYD_T5.jpg",
+   "ficha": {
+    "bateria": "Blade LFP 100 kWh",
+    "bateria_destacado": "100 kWh",
+    "potencia": "Motor eléctrico síncrono de imanes permanentes",
+    "potencia_destacado": null,
+    "traccion": "Trasera (4x2)",
+    "dimensiones": "5.960 × 2.050 × ~3.300 mm (alto con caja estimado; chasis 2.465 mm)",
+    "distancia_ejes": "3.360 mm",
+    "carga": "CLTC 300 km",
+    "destacado": "Caja frigorífica · peso bruto 4.495 kg · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
+   }
+  },
+  {
+   "id": 39,
+   "marca": "BYD",
+   "modelo": "T5",
+   "version": "Caja frigorífica · Fortuna eléctrico 132 kWh · 4x2",
+   "anio": "2026",
+   "tec": "BEV",
+   "tipo": "Camión frigorífico",
+   "cat": "Camión",
+   "ga": 0,
+   "ice": 0,
+   "cont": 0,
+   "autonomia": 400,
+   "colores": "Blanco (otros colores a consultar)",
+   "precio": null,
+   "foto": "img/autos/37_BYD_T5.jpg",
+   "ficha": {
+    "bateria": "Blade LFP 132 kWh",
+    "bateria_destacado": "132 kWh",
+    "potencia": "Motor eléctrico síncrono de imanes permanentes",
+    "potencia_destacado": null,
+    "traccion": "Trasera (4x2)",
+    "dimensiones": "5.960 × 2.050 × ~3.300 mm (alto con caja estimado; chasis 2.465 mm)",
+    "distancia_ejes": "3.360 mm",
+    "carga": "CLTC 400 km",
+    "destacado": "Caja frigorífica · peso bruto 4.495 kg · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
+   }
   }
  ],
  "fotos_origen": {
@@ -934,6 +1018,7 @@ window.VASCRUZ_CATALOGO = {
   "32_FOTON_Furgon.jpg": "fbf58fd8f51f99b90015300d9f9e4ce0d17d2ea5",
   "34_FOTON_Xiangling_Plataforma.jpg": "69bd62cd8d8a7e13191fe1221179da91a87f5b64",
   "35_FOTON_Xiangling_Furgon.jpg": "f52c89cf003a4b6600ea6b62ec0c99485b7b41c7",
-  "36_FOTON_Xiangling_Frigorifico.jpg": "6b493e2b864e2a41ed0cbbfd1ddf52316597168f"
+  "36_FOTON_Xiangling_Frigorifico.jpg": "6b493e2b864e2a41ed0cbbfd1ddf52316597168f",
+  "37_BYD_T5.jpg": "fb6cbd67209a1bd08060d404e13b88b6ac909b99"
  }
 };
