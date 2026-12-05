@@ -188,9 +188,11 @@ try {
     ${completo ? bloqueCompleto : p.mostrar_desglose ? desglose : ""}
     <div class="total"><span>Total del contenedor puesto en Santa Cruz de la Sierra</span><b>${usd(p.precio)}</b></div>
     <table class="plan"><tr><th>Plan de pagos</th><th>Momento</th><th>Monto</th></tr>
-      <tr><td>1.er pago — Reserva (50%)</td><td>Al confirmar la compra</td><td>${usd(pg[0])}</td></tr>
+      ${Array.isArray(p.plan_pagos) && p.plan_pagos.length
+        ? p.plan_pagos.map(x => `<tr><td>${esc(x.t)}</td><td>${esc(x.m)}</td><td>${usd(x.monto)}</td></tr>`).join("")
+        : `<tr><td>1.er pago — Reserva (50%)</td><td>Al confirmar la compra</td><td>${usd(pg[0])}</td></tr>
       <tr><td>2.º pago — Chasis (30%)</td><td>Con los números de chasis asignados</td><td>${usd(pg[1])}</td></tr>
-      <tr><td>3.er pago — Iquique (20%)</td><td>Con los vehículos en Iquique, Chile</td><td>${usd(pg[2])}</td></tr></table>
+      <tr><td>3.er pago — Iquique (20%)</td><td>Con los vehículos en Iquique, Chile</td><td>${usd(pg[2])}</td></tr>`}</table>
     ${p.nota ? `<div class="nota">${esc(p.nota)}</div>` : ""}
     <div class="cond">• Cotización referencial en dólares americanos, sujeta a variación de flete, gastos portuarios y tributos al momento de la nacionalización.<br>
       • Precio por vehículo puesto en Santa Cruz de la Sierra, importando los ${U} vehículos juntos en un mismo contenedor. Si cambia la cantidad, cambia el precio.<br>

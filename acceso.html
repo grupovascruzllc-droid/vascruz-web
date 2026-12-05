@@ -723,19 +723,35 @@ function ctCalculo() {
   const total = filas.reduce((a, f) => a + f.total, 0);
   return { U, filas, total, fleteU, logU, avisos, ocupa: hayCamion ? ocupa : null };
 }
+// Plan de pagos por contenedor (inversionistas): 1) FOB al confirmar; 2) flete del contenedor y seguro 20 días antes
+// de la llegada estimada al puerto; 3) logística Iquique y transporte al descargar en Iquique; 4) el resto al llegar a Bolivia.
+function ctPlan(c) {
+  const sum = (k) => c.filas.reduce((a, f) => a + (Number(f[k]) || 0) * f.cant, 0);
+  const sinAd = CT.g.conAduana === false;
+  const p1 = Math.round(sum("fob")), p2 = Math.round(sum("flete") + sum("seguro")), p3 = Math.round(sum("logistica") + sum("cig"));
+  return [
+    { t: "1.er pago — Compra de los vehículos (FOB)", m: "Al confirmar la compra", monto: p1 },
+    { t: "2.º pago — Flete marítimo del contenedor y seguro", m: "20 días antes de la llegada estimada al puerto", monto: p2 },
+    { t: "3.er pago — Logística en Iquique y transporte terrestre", m: "Al descargar el contenedor en Iquique, Chile", monto: p3 },
+    { t: sinAd ? "4.º pago — Gestión de importación y saldo" : "4.º pago — Aduana (GA, ICE, IVA), agencia despachante, almacenaje y gestión",
+      m: "Al llegar a Bolivia", monto: Math.round(c.total) - p1 - p2 - p3 },
+  ];
+}
 function ctCalcular() {
   const c = ctCalculo(), box = $("#ct-res");
   for (const [k] of CT_GASTOS) { const el = $("#ctpv-" + k); if (!el) continue;
     el.textContent = !c.U ? "—" : k === "flete" ? usd(c.fleteU) : k === "logistica" ? usd(c.logU) : k === "aduana" && CT.g.conAduana === false ? "No incluido" : (k === "descuento" && CT.g[k] ? "-" : "") + usd(CT.g[k]); }
   if (!c.U) { box.innerHTML = `<p class="muted" style="margin:0">Elija al menos un vehículo y su cantidad.</p>`; return; }
   if (c.avisos.length) { box.innerHTML = `<h2 style="margin:0 0 6px;color:#a3261b">Sin precio todavía</h2><p style="margin:0">${c.avisos.map(esc).join("<br>")}</p>`; return; }
-  const pg = pagos(c.total), uti = c.filas.reduce((a, f) => a + f.utilidad, 0);
+  const plan = ctPlan(c), uti = c.filas.reduce((a, f) => a + f.utilidad, 0);
   box.innerHTML = `<div class="secthead" style="margin-bottom:6px"><div><div class="eyebrow">Resultado · ${c.U} ${c.U === 1 ? "vehículo" : "vehículos"} en el contenedor${c.ocupa !== null ? " · ocupan el " + Math.round(c.ocupa * 100) + "%" : ""}</div>
       <h2 style="margin-top:4px">Total contenedor puesto en Santa Cruz: ${usd(c.total)}</h2></div></div>
     <div class="tbl"><table><thead><tr><th>Vehículo</th><th class="num">FOB</th><th class="num">Flete</th><th class="num">Logística Iquique</th><th class="num">Seguro</th><th class="num">Cigüeña</th><th class="num">Despachante y almacenaje</th><th class="num">Otros</th><th class="num">Tributos</th><th class="num">Gestión</th><th class="num">Desc.</th><th class="num">Precio unitario</th><th class="num">Cant.</th><th class="num">Total</th></tr></thead><tbody>
       ${c.filas.map(f => `<tr><td><b>${esc(f.nombre)}</b><br><span class="muted">Base CIF ${usd(f.base)} · arancel ${Math.round(f.ga_pct * 100)}%</span></td><td class="num">${usd(f.fob)}</td><td class="num">${usd(f.flete)}</td><td class="num">${usd(f.logistica)}</td><td class="num">${usd(f.seguro)}</td><td class="num">${usd(f.cig)}</td><td class="num">${usd(f.aduana)}</td><td class="num">${usd(f.otros)}</td><td class="num">${usd(f.tributos)}</td><td class="num">${usd(f.gestion)}</td><td class="num">${f.descuento ? "-" + usd(f.descuento) : "—"}</td><td class="num"><b>${usd(f.precio)}</b></td><td class="num">${f.cant}</td><td class="num"><b>${usd(f.total)}</b></td></tr>`).join("")}
     </tbody></table></div>
-    <div class="plan"><div>Reserva 50%<b>${usd(pg[0])}</b></div><div>Chasis 30%<b>${usd(pg[1])}</b></div><div>Iquique 20%<b>${usd(pg[2])}</b></div></div>
+    <h3 style="margin:16px 0 6px">Plan de pagos del contenedor</h3>
+    <div class="tbl"><table><thead><tr><th>Pago</th><th>Momento</th><th class="num">Monto</th></tr></thead><tbody>
+      ${plan.map(x => `<tr><td>${esc(x.t)}</td><td>${esc(x.m)}</td><td class="num"><b>${usd(x.monto)}</b></td></tr>`).join("")}</tbody></table></div>
     ${ES_ADMIN ? `<p style="margin:12px 0 0;color:#a3261b"><b>Uso interno:</b> utilidad Vascruz ${usd(Math.round(uti))} · comisión de asesores ${usd(CT.g.asesor * c.U)}</p>` : ""}`;
 }
 $("#f-ct").onsubmit = (e) => { e.preventDefault(); const b = e.target.querySelector("button[type=submit]"); const mm = $("#m-ct");
@@ -753,7 +769,7 @@ $("#f-ct").onsubmit = (e) => { e.preventDefault(); const b = e.target.querySelec
         tipo: "contenedor", numero, fecha: serverTimestamp(), fecha_txt: hoy.toLocaleDateString("es-BO"), validez_dias: 7,
         asesor_uid: ME.uid, asesor_nombre: (PERFIL && PERFIL.nombre) || ME.email, asesor_tel: (PERFIL && PERFIL.telefono) || "", asesor_email: ME.email, asesor_rol: ROL,
         cliente_nombre: cliente, cliente_doc: $("#ct-doc").value.trim(), cliente_tel: $("#ct-tel").value.trim(), nota: $("#ct-nota").value.trim(),
-        mostrar_desglose: $("#ct-desglose").checked, sin_aduana: CT.g.conAduana === false, lineas, unidades: c.U, precio: c.total, pagos: pagos(c.total),
+        mostrar_desglose: $("#ct-desglose").checked, sin_aduana: CT.g.conAduana === false, lineas, unidades: c.U, precio: c.total, plan_pagos: ctPlan(c), pagos: ctPlan(c).map(x => x.monto),
         vehiculo: { marca: "Contenedor", modelo: c.U + " vehículos", version: "" }
       });
       const url = location.origin + location.pathname.replace(/acceso\.html$/, "") + "contenedor.html?id=" + ref.id;
