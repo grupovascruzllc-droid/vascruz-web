@@ -122,6 +122,7 @@ try {
     ["Gasto logístico en puerto Iquique", "logistica"],
     ["Seguro internacional", "seguro"],
     ["Transporte terrestre Iquique → Santa Cruz", "cig"],
+    ...(hay("aduana") ? [["Agencia despachante y almacenaje en aduana", "aduana"]] : []),
     ...(hay("otros") ? [["Otros gastos de importación", "otros"]] : []),
     ...(hay("ga") ? [["Gravamen arancelario" + tasa("ga_pct") + " (sobre el valor CIF)", "ga"]] : []),
     ...(hay("ice") ? [["ICE" + tasa("ice_pct") + " (sobre CIF + arancel)", "ice"]] : []),
@@ -139,6 +140,38 @@ try {
     </tbody></table></div>
     <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0">El flete marítimo y la logística de puerto del contenedor se dividen entre los ${U} vehículos. Base imponible CIF = FOB + 10% del transporte + seguro.</p>`;
 
+  // Opción "contenedor completo" (?v=completo): totales de todo el contenedor y, al final, el costo por vehículo.
+  const completo = params.get("v") === "completo";
+  const tot = (k) => L.reduce((a, l) => a + (Number(l[k]) || 0) * (Number(l.cant) || 0), 0);
+  const conceptos = [
+    ["Compra de los vehículos en China (FOB)", "fob"],
+    ["Flete marítimo / naviera del contenedor", "flete"],
+    ["Gasto logístico en puerto Iquique (desconsolidado y reexpedición)", "logistica"],
+    ["Seguro internacional", "seguro"],
+    ["Transporte terrestre Iquique → Santa Cruz", "cig"],
+    ["Agencia despachante y almacenaje en aduana", "aduana"],
+    ["Otros gastos de importación", "otros"],
+    ["Gravamen arancelario", "ga"],
+    ["ICE", "ice"],
+    ["IVA importación 14,94%", "iva"],
+    ["Gestión y servicio de importación", "gestion"],
+  ].filter(([, k]) => tot(k) > 0 || ["fob", "flete", "iva", "gestion"].includes(k));
+  const sumaConc = conceptos.reduce((a, [, k]) => a + tot(k), 0) - tot("descuento");
+  const redondeo = Math.round(((p.precio || 0) - sumaConc) * 100) / 100;
+  const bloqueCompleto = `<h3>Costo del contenedor completo (${U} ${U === 1 ? "vehículo" : "vehículos"})</h3>
+    <div class="tbl"><table class="det"><thead><tr><th>Concepto</th><th style="text-align:right">Total USD</th></tr></thead><tbody>
+      ${conceptos.map(([t, k]) => `<tr><td>${t}</td><td style="text-align:right">${usd(tot(k))}</td></tr>`).join("")}
+      ${tot("descuento") > 0 ? `<tr><td>Descuento</td><td style="text-align:right">-${usd(tot("descuento"))}</td></tr>` : ""}
+      ${Math.abs(redondeo) >= 0.01 ? `<tr><td>Redondeo de precios</td><td style="text-align:right">${usd(redondeo)}</td></tr>` : ""}
+      <tr class="gran"><td>Total del contenedor puesto en Santa Cruz</td><td style="text-align:right">${usd(p.precio)}</td></tr>
+    </tbody></table></div>
+    <h3>Vehículos que vienen en el contenedor y costo por unidad</h3>
+    <div class="tbl"><table class="det"><thead><tr><th>Vehículo</th><th style="text-align:right">Cantidad</th><th style="text-align:right">Costo por unidad</th><th style="text-align:right">Total</th></tr></thead><tbody>
+      ${L.map(l => `<tr><td>${esc(l.nombre)}</td><td style="text-align:right">${l.cant}</td><td style="text-align:right">${usd(l.precio)}</td><td style="text-align:right">${usd(l.total)}</td></tr>`).join("")}
+      <tr class="sub"><td>Total</td><td style="text-align:right">${U}</td><td></td><td style="text-align:right">${usd(p.precio)}</td></tr>
+    </tbody></table></div>
+    <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0">Todos los vehículos viajan juntos en un mismo contenedor: el flete y la logística de puerto se pagan una vez por el contenedor. Base imponible CIF = FOB + 10% del transporte + seguro.</p>`;
+
   out.innerHTML = `<div class="hoja">
     <div class="top"><img src="img/logo-sm.png" alt="Vascruz Import &amp; Export SRL">
       <div class="emp"><b>Vascruz Import &amp; Export SRL</b><br>Av. Grigotá B/El Parí, Calle Guariyú #132, entre 2do y 3er anillo · Santa Cruz de la Sierra<br>Cel./WhatsApp: +591 77006107 · grupovascruzllc@gmail.com · vascruz.com</div></div>
@@ -150,8 +183,8 @@ try {
     </div>
     <div class="autos">${L.map(l => `<div class="auto">${l.foto ? `<img src="${esc(l.foto)}" alt="" crossorigin="anonymous">` : ""}
       <div class="tx"><span class="eyebrow">${esc(tecTxt(l.tec))}${l.tipo ? " · " + esc(l.tipo) : ""}</span><b>${esc(l.nombre)}</b>
-        <div class="pr"><span>${l.cant} × ${usd(l.precio)}</span><span>${usd(l.total)}</span></div></div></div>`).join("")}</div>
-    ${p.mostrar_desglose ? desglose : ""}
+        <div class="pr">${completo ? `<span>${l.cant} ${l.cant === 1 ? "unidad" : "unidades"}</span>` : `<span>${l.cant} × ${usd(l.precio)}</span><span>${usd(l.total)}</span>`}</div></div></div>`).join("")}</div>
+    ${completo ? bloqueCompleto : p.mostrar_desglose ? desglose : ""}
     <div class="total"><span>Total del contenedor puesto en Santa Cruz de la Sierra</span><b>${usd(p.precio)}</b></div>
     <table class="plan"><tr><th>Plan de pagos</th><th>Momento</th><th>Monto</th></tr>
       <tr><td>1.er pago — Reserva (50%)</td><td>Al confirmar la compra</td><td>${usd(pg[0])}</td></tr>

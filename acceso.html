@@ -627,10 +627,10 @@ function ctDato(id) {
 function ctGastosIniciales() {
   const P = ctParam();
   return {
-    flete: P.fleteCont, logistica: P.tramite, seguro: P.seguro, cig: P.cig, otros: 0,
+    flete: P.fleteCont, logistica: P.tramite, seguro: P.seguro, cig: P.cig, aduana: P.despachante + P.almAduana, otros: 0,
     vascruz: 1000, asesor: 500, descuento: 0,
-    normal: { flete: P.fleteCont, logistica: P.tramite, seguro: P.seguro, cig: P.cig,
-      otros: P.agente + P.puerto + P.almIqq + P.despachante + P.almAduana, vascruz: 1000, asesor: 500, descuento: 0 }
+    normal: { flete: P.fleteCont, logistica: P.tramite, seguro: P.seguro, cig: P.cig, aduana: P.despachante + P.almAduana,
+      otros: P.agente + P.puerto + P.almIqq, vascruz: 1000, asesor: 500, descuento: 0 }
   };
 }
 async function cotizarContenedor() {
@@ -669,7 +669,8 @@ const CT_GASTOS = [
   ["logistica", "Gasto logístico en puerto Iquique (desconsolidado + reexpedición)", "Por contenedor"],
   ["seguro", "Seguro internacional", "Por vehículo"],
   ["cig", "Transporte terrestre Iquique → Santa Cruz (cigüeña)", "Por vehículo"],
-  ["otros", "Otros gastos (agente China, puerto, almacenajes, despachante, aduana)", "Por vehículo"],
+  ["aduana", "Agencia despachante y almacenaje en aduana", "Por vehículo"],
+  ["otros", "Otros gastos (agente China, puerto y almacenaje en Iquique)", "Por vehículo"],
   ["vascruz", "Gestión Vascruz (comisión)", "Por vehículo"],
   ["asesor", "Comisión del asesor", "Por vehículo"],
   ["descuento", "Descuento al cliente (se resta)", "Por vehículo"],
@@ -706,11 +707,11 @@ function ctCalculo() {
     const iceR = d.iceR !== null ? d.iceR : tec === "PHEV" ? P.icePHEV : tec === "Gasolina" ? P.iceGas : P.iceBEV;
     const ga = base * gaR, ice = (base + ga) * iceR, iva = (base + ga + ice) * P.iva, trib = ga + ice + iva;
     const gestion = g.vascruz + g.asesor;
-    const sin = fob + fleteU + logU + g.seguro + g.cig + g.otros + trib + gestion - g.descuento;
+    const sin = fob + fleteU + logU + g.seguro + g.cig + (g.aduana || 0) + g.otros + trib + gestion - g.descuento;
     const precio = Math.ceil(Math.round(sin * 1e6) / 1e6 / red) * red;
     const r2 = (x) => Math.round(x * 100) / 100;
     return { id: Number(l.id), nombre: m ? nombreAuto(m) : "", foto: (m && m.foto) || "", tec, tipo: (m && m.tipo) || "", cant: Number(l.cant),
-      fob: r2(fob), flete: r2(fleteU), logistica: r2(logU), seguro: g.seguro, cig: g.cig, otros: g.otros,
+      fob: r2(fob), flete: r2(fleteU), logistica: r2(logU), seguro: g.seguro, cig: g.cig, aduana: g.aduana || 0, otros: g.otros,
       base: r2(base), ga_pct: gaR, ice_pct: iceR, ga: r2(ga), ice: r2(ice), iva: r2(iva), tributos: r2(trib), gestion, descuento: g.descuento,
       precio, total: precio * Number(l.cant), utilidad: (precio - (sin + g.descuento - g.vascruz)) * Number(l.cant) };
   });
@@ -726,8 +727,8 @@ function ctCalcular() {
   const pg = pagos(c.total), uti = c.filas.reduce((a, f) => a + f.utilidad, 0);
   box.innerHTML = `<div class="secthead" style="margin-bottom:6px"><div><div class="eyebrow">Resultado · ${c.U} ${c.U === 1 ? "vehículo" : "vehículos"} en el contenedor${c.ocupa !== null ? " · ocupan el " + Math.round(c.ocupa * 100) + "%" : ""}</div>
       <h2 style="margin-top:4px">Total contenedor puesto en Santa Cruz: ${usd(c.total)}</h2></div></div>
-    <div class="tbl"><table><thead><tr><th>Vehículo</th><th class="num">FOB</th><th class="num">Flete</th><th class="num">Logística Iquique</th><th class="num">Seguro</th><th class="num">Cigüeña</th><th class="num">Otros</th><th class="num">Tributos</th><th class="num">Gestión</th><th class="num">Desc.</th><th class="num">Precio unitario</th><th class="num">Cant.</th><th class="num">Total</th></tr></thead><tbody>
-      ${c.filas.map(f => `<tr><td><b>${esc(f.nombre)}</b><br><span class="muted">Base CIF ${usd(f.base)} · arancel ${Math.round(f.ga_pct * 100)}%</span></td><td class="num">${usd(f.fob)}</td><td class="num">${usd(f.flete)}</td><td class="num">${usd(f.logistica)}</td><td class="num">${usd(f.seguro)}</td><td class="num">${usd(f.cig)}</td><td class="num">${usd(f.otros)}</td><td class="num">${usd(f.tributos)}</td><td class="num">${usd(f.gestion)}</td><td class="num">${f.descuento ? "-" + usd(f.descuento) : "—"}</td><td class="num"><b>${usd(f.precio)}</b></td><td class="num">${f.cant}</td><td class="num"><b>${usd(f.total)}</b></td></tr>`).join("")}
+    <div class="tbl"><table><thead><tr><th>Vehículo</th><th class="num">FOB</th><th class="num">Flete</th><th class="num">Logística Iquique</th><th class="num">Seguro</th><th class="num">Cigüeña</th><th class="num">Despachante y almacenaje</th><th class="num">Otros</th><th class="num">Tributos</th><th class="num">Gestión</th><th class="num">Desc.</th><th class="num">Precio unitario</th><th class="num">Cant.</th><th class="num">Total</th></tr></thead><tbody>
+      ${c.filas.map(f => `<tr><td><b>${esc(f.nombre)}</b><br><span class="muted">Base CIF ${usd(f.base)} · arancel ${Math.round(f.ga_pct * 100)}%</span></td><td class="num">${usd(f.fob)}</td><td class="num">${usd(f.flete)}</td><td class="num">${usd(f.logistica)}</td><td class="num">${usd(f.seguro)}</td><td class="num">${usd(f.cig)}</td><td class="num">${usd(f.aduana)}</td><td class="num">${usd(f.otros)}</td><td class="num">${usd(f.tributos)}</td><td class="num">${usd(f.gestion)}</td><td class="num">${f.descuento ? "-" + usd(f.descuento) : "—"}</td><td class="num"><b>${usd(f.precio)}</b></td><td class="num">${f.cant}</td><td class="num"><b>${usd(f.total)}</b></td></tr>`).join("")}
     </tbody></table></div>
     <div class="plan"><div>Reserva 50%<b>${usd(pg[0])}</b></div><div>Chasis 30%<b>${usd(pg[1])}</b></div><div>Iquique 20%<b>${usd(pg[2])}</b></div></div>
     ${ES_ADMIN ? `<p style="margin:12px 0 0;color:#a3261b"><b>Uso interno:</b> utilidad Vascruz ${usd(Math.round(uti))} · comisión de asesores ${usd(CT.g.asesor * c.U)}</p>` : ""}`;
@@ -759,10 +760,13 @@ $("#f-ct").onsubmit = (e) => { e.preventDefault(); const b = e.target.querySelec
       $("#ct-listo").innerHTML = `<div class="eyebrow">Cotización ${esc(numero)} lista</div><h2 style="margin:6px 0">Compártala con su cliente</h2>
         <p class="muted" style="margin:0;word-break:break-all">${esc(url)}</p>
         <div class="actions"><a class="btn btn-gold" href="https://wa.me/${telCli}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-        <a class="btn btn-line" href="${esc(url)}" target="_blank" rel="noopener">Ver</a>
+        <a class="btn btn-line" href="${esc(url)}" target="_blank" rel="noopener">Ver por vehículo</a>
+        <a class="btn btn-line" href="${esc(url + "&v=completo")}" target="_blank" rel="noopener">Ver contenedor completo</a>
         <a class="btn btn-line" href="${esc(url + "&imprimir=1")}" target="_blank" rel="noopener">Imprimir / PDF</a>
-        <button class="btn btn-line" type="button" id="copiar-ct">Copiar enlace</button></div>`;
+        <button class="btn btn-line" type="button" id="copiar-ct">Copiar enlace</button>
+        <button class="btn btn-line" type="button" id="copiar-ct2">Copiar enlace contenedor completo</button></div>`;
       $("#copiar-ct").onclick = () => navigator.clipboard.writeText(url).then(() => $("#copiar-ct").textContent = "Enlace copiado ✓");
+      $("#copiar-ct2").onclick = () => navigator.clipboard.writeText(url + "&v=completo").then(() => $("#copiar-ct2").textContent = "Enlace copiado ✓");
       $("#ct-listo").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (err) { msg(mm, errorEs(err), "err"); }
   });
@@ -909,7 +913,7 @@ function filaProf(d, conAsesor) {
   const p = d.data(); const v = p.vehiculo || {};
   return `<tr><td><span class="pill">${esc(p.numero)}</span></td><td>${esc(p.fecha_txt || fecha(p.fecha))}</td>${conAsesor ? `<td>${esc(p.asesor_nombre)}${p.asesor_rol === "socio" ? ` <span class="pill">Socio</span>` : ""}</td>` : ""}
     <td>${esc(p.cliente_nombre)}</td><td>${esc(nombreAuto(v))}</td><td class="num">${usd(p.precio)}</td>
-    <td><div class="actions" style="margin:0;flex-wrap:nowrap"><a class="btn btn-line btn-sm" href="${p.tipo === "contenedor" ? "contenedor" : p.tipo === "eeuu" ? "eeuu" : "proforma"}.html?id=${d.id}" target="_blank" rel="noopener">Abrir</a>${p.detalle ? `<a class="btn btn-line btn-sm" href="${p.tipo === "eeuu" ? "eeuu" : "proforma"}.html?id=${d.id}&v=detalle" target="_blank" rel="noopener">Detallada</a>` : ""}</div></td></tr>`;
+    <td><div class="actions" style="margin:0;flex-wrap:nowrap"><a class="btn btn-line btn-sm" href="${p.tipo === "contenedor" ? "contenedor" : p.tipo === "eeuu" ? "eeuu" : "proforma"}.html?id=${d.id}" target="_blank" rel="noopener">Abrir</a>${p.tipo === "contenedor" ? `<a class="btn btn-line btn-sm" href="contenedor.html?id=${d.id}&v=completo" target="_blank" rel="noopener">Completo</a>` : ""}${p.detalle ? `<a class="btn btn-line btn-sm" href="${p.tipo === "eeuu" ? "eeuu" : "proforma"}.html?id=${d.id}&v=detalle" target="_blank" rel="noopener">Detallada</a>` : ""}</div></td></tr>`;
 }
 function ordenar(docs) { return docs.sort((a, b) => ((b.data().fecha?.seconds) || 9e12) - ((a.data().fecha?.seconds) || 9e12)); }
 async function misProformas() {
