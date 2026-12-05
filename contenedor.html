@@ -156,10 +156,15 @@ try {
     const ice = usar ? Number(l.ice) || 0 : (base + ga) * iceP;
     const ivaP = usar && Number(l.iva) > 0 ? Number(l.iva) / (base + ga + ice) : 0.1494;
     const iva = usar ? Number(l.iva) || 0 : (base + ga + ice) * ivaP;
-    const trib = ga + ice + iva, desp = Number(l.aduana) || 0;
-    return { ...l, transp, diez, pctT: transp > 0 ? diez / transp : 0, gaP, iceP, ivaP, ga, ice, iva, trib, desp, porUnidad: trib + desp };
+    const trib = ga + ice + iva;
+    // Despachante y almacenaje: siempre en la liquidación (aunque la cotización general vaya sin aduana).
+    const det = p.aduana_det || {};
+    let despA, alm;
+    if (typeof det.despachante === "number") { despA = det.despachante; alm = Number(det.almacenaje) || 0; }
+    else { const A = Number(l.aduana) > 0 ? Number(l.aduana) : 600; despA = Math.round(A * 2 / 3 * 100) / 100; alm = A - despA; }
+    return { ...l, transp, diez, pctT: transp > 0 ? diez / transp : 0, gaP, iceP, ivaP, ga, ice, iva, trib, despA, alm, porUnidad: trib + despA + alm };
   });
-  const hayDesp = LQ.some(l => l.desp > 0), hayIce = LQ.some(l => l.ice > 0);
+  const hayDesp = LQ.some(l => l.despA + l.alm > 0), hayIce = LQ.some(l => l.ice > 0);
   const totLq = LQ.reduce((a, l) => a + l.porUnidad * l.cant, 0);
   const filaLq = (t, f, cls) => `<tr${cls ? ` class="${cls}"` : ""}><td>${t}</td>${LQ.map(l => `<td>${f(l)}</td>`).join("")}</tr>`;
   const bloqueAduana = `<h3>Liquidación estimada de aduana por tipo de vehículo (USD por unidad)</h3>
@@ -175,7 +180,8 @@ try {
       ${hayIce ? filaLq("ICE (sobre CIF + GA)", l => usd(l.ice) + ` <span style="color:var(--muted)">(${pctTxt(l.iceP)})</span>`) : ""}
       ${filaLq("IVA importación (sobre CIF + GA + ICE)", l => usd(l.iva) + ` <span style="color:var(--muted)">(${pctTxt(l.ivaP)})</span>`)}
       ${filaLq("Total tributos aduaneros", l => usd(l.trib), "sub")}
-      ${hayDesp ? filaLq("Agencia despachante y almacenaje en aduana", l => usd(l.desp)) : ""}
+      ${hayDesp ? filaLq("Agencia despachante", l => usd(l.despA)) : ""}
+      ${hayDesp ? filaLq("Almacenaje en aduana", l => usd(l.alm)) : ""}
       ${hayDesp ? filaLq("Total a pagar en aduana por vehículo", l => usd(l.porUnidad), "sub") : ""}
       ${filaLq("Cantidad", l => l.cant)}
       ${filaLq("Total por tipo de vehículo", l => usd(l.porUnidad * l.cant), "gran")}

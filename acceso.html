@@ -737,6 +737,13 @@ function ctPlan(c) {
       m: "Al llegar a Bolivia", monto: Math.round(c.total) - p1 - p2 - p3 },
   ];
 }
+// Agencia despachante y almacenaje por vehículo, separados (para la liquidación de aduana). Se guardan
+// aunque la cotización vaya sin aduana; si el admin cambió el monto, se reparte en la misma proporción.
+function ctAduanaDet() {
+  const P = ctParam(), d = Number(P.despachante) || 0, a = Number(P.almAduana) || 0, A = Number(CT.g.aduana) || 0;
+  const desp = d + a > 0 ? Math.round(A * d / (d + a) * 100) / 100 : A;
+  return { despachante: desp, almacenaje: Math.round((A - desp) * 100) / 100 };
+}
 function ctCalcular() {
   const c = ctCalculo(), box = $("#ct-res");
   for (const [k] of CT_GASTOS) { const el = $("#ctpv-" + k); if (!el) continue;
@@ -769,7 +776,7 @@ $("#f-ct").onsubmit = (e) => { e.preventDefault(); const b = e.target.querySelec
         tipo: "contenedor", numero, fecha: serverTimestamp(), fecha_txt: hoy.toLocaleDateString("es-BO"), validez_dias: 7,
         asesor_uid: ME.uid, asesor_nombre: (PERFIL && PERFIL.nombre) || ME.email, asesor_tel: (PERFIL && PERFIL.telefono) || "", asesor_email: ME.email, asesor_rol: ROL,
         cliente_nombre: cliente, cliente_doc: $("#ct-doc").value.trim(), cliente_tel: $("#ct-tel").value.trim(), nota: $("#ct-nota").value.trim(),
-        mostrar_desglose: $("#ct-desglose").checked, sin_aduana: CT.g.conAduana === false, lineas, unidades: c.U, precio: c.total, plan_pagos: ctPlan(c), pagos: ctPlan(c).map(x => x.monto),
+        mostrar_desglose: $("#ct-desglose").checked, sin_aduana: CT.g.conAduana === false, lineas, unidades: c.U, precio: c.total, aduana_det: ctAduanaDet(), plan_pagos: ctPlan(c), pagos: ctPlan(c).map(x => x.monto),
         vehiculo: { marca: "Contenedor", modelo: c.U + " vehículos", version: "" }
       });
       const url = location.origin + location.pathname.replace(/acceso\.html$/, "") + "contenedor.html?id=" + ref.id;
