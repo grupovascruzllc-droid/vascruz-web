@@ -627,7 +627,7 @@ function ctDato(id) {
 function ctGastosIniciales() {
   const P = ctParam();
   return {
-    flete: P.fleteCont, logistica: P.tramite, seguro: P.seguro, cig: P.cig, aduana: P.despachante + P.almAduana, otros: 0,
+    flete: P.fleteCont, logistica: P.tramite, seguro: P.seguro, cig: P.cig, aduana: P.despachante + P.almAduana, otros: 0, conAduana: true,
     vascruz: 1000, asesor: 500, descuento: 0,
     normal: { flete: P.fleteCont, logistica: P.tramite, seguro: P.seguro, cig: P.cig, aduana: P.despachante + P.almAduana,
       otros: P.agente + P.puerto + P.almIqq, vascruz: 1000, asesor: 500, descuento: 0 }
@@ -676,10 +676,13 @@ const CT_GASTOS = [
   ["descuento", "Descuento al cliente (se resta)", "Por vehículo"],
 ];
 function ctPintarGastos() {
-  $("#ct-gastos").innerHTML = CT_GASTOS.map(([k, t, modo]) => `<tr><td>${esc(t)}</td><td>${modo}</td>
+  $("#ct-gastos").innerHTML = CT_GASTOS.map(([k, t, modo]) => `<tr${k === "aduana" && CT.g.conAduana === false ? ` style="opacity:.55"` : ""}><td>${k === "aduana"
+      ? `<label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:inherit;cursor:pointer"><input type="checkbox" id="ct-con-aduana" ${CT.g.conAduana === false ? "" : "checked"} style="width:auto;margin:0"> ${esc(t)}</label><span class="muted" style="font-size:.85em">Desmarque para cotizar sin despachante ni almacenaje</span>`
+      : esc(t)}</td><td>${modo}</td>
     <td class="num">${ES_ADMIN ? `<input data-g="${k}" type="number" min="0" step="10" value="${CT.g[k]}" style="width:110px;text-align:right;background:#fff8dc">` : usd(CT.g[k])}</td>
     <td class="num muted">${usd(CT.g.normal[k])}</td><td class="num" id="ctpv-${k}"></td></tr>`).join("");
   $("#ct-gastos").querySelectorAll("[data-g]").forEach(el => el.oninput = () => { CT.g[el.dataset.g] = Number(el.value) || 0; ctCalcular(); });
+  $("#ct-con-aduana").onchange = (e) => { CT.g.conAduana = e.target.checked; ctPintarGastos(); ctCalcular(); };
 }
 function ctCalculo() {
   const P = ctParam(), g = CT.g;
@@ -687,6 +690,7 @@ function ctCalculo() {
   const U = lineas.reduce((a, l) => a + Number(l.cant), 0);
   if (!U) return { U: 0, filas: [], total: 0 };
   const fleteU = g.flete / U, logU = g.logistica / U, red = P.redondeo || 10;
+  const adu = g.conAduana === false ? 0 : (Number(g.aduana) || 0);
   // Camiones: entran los que indica el Excel por contenedor (ej. 2). Si no entran todos, o faltan sus impuestos, no hay precio.
   const avisos = [];
   let ocupa = 0, hayCamion = false;
@@ -707,11 +711,11 @@ function ctCalculo() {
     const iceR = d.iceR !== null ? d.iceR : tec === "PHEV" ? P.icePHEV : tec === "Gasolina" ? P.iceGas : P.iceBEV;
     const ga = base * gaR, ice = (base + ga) * iceR, iva = (base + ga + ice) * P.iva, trib = ga + ice + iva;
     const gestion = g.vascruz + g.asesor;
-    const sin = fob + fleteU + logU + g.seguro + g.cig + (g.aduana || 0) + g.otros + trib + gestion - g.descuento;
+    const sin = fob + fleteU + logU + g.seguro + g.cig + adu + g.otros + trib + gestion - g.descuento;
     const precio = Math.ceil(Math.round(sin * 1e6) / 1e6 / red) * red;
     const r2 = (x) => Math.round(x * 100) / 100;
     return { id: Number(l.id), nombre: m ? nombreAuto(m) : "", foto: (m && m.foto) || "", tec, tipo: (m && m.tipo) || "", cant: Number(l.cant),
-      fob: r2(fob), flete: r2(fleteU), logistica: r2(logU), seguro: g.seguro, cig: g.cig, aduana: g.aduana || 0, otros: g.otros,
+      fob: r2(fob), flete: r2(fleteU), logistica: r2(logU), seguro: g.seguro, cig: g.cig, aduana: adu, otros: g.otros,
       base: r2(base), ga_pct: gaR, ice_pct: iceR, ga: r2(ga), ice: r2(ice), iva: r2(iva), tributos: r2(trib), gestion, descuento: g.descuento,
       precio, total: precio * Number(l.cant), utilidad: (precio - (sin + g.descuento - g.vascruz)) * Number(l.cant) };
   });
@@ -721,7 +725,7 @@ function ctCalculo() {
 function ctCalcular() {
   const c = ctCalculo(), box = $("#ct-res");
   for (const [k] of CT_GASTOS) { const el = $("#ctpv-" + k); if (!el) continue;
-    el.textContent = !c.U ? "—" : k === "flete" ? usd(c.fleteU) : k === "logistica" ? usd(c.logU) : (k === "descuento" && CT.g[k] ? "-" : "") + usd(CT.g[k]); }
+    el.textContent = !c.U ? "—" : k === "flete" ? usd(c.fleteU) : k === "logistica" ? usd(c.logU) : k === "aduana" && CT.g.conAduana === false ? "No incluido" : (k === "descuento" && CT.g[k] ? "-" : "") + usd(CT.g[k]); }
   if (!c.U) { box.innerHTML = `<p class="muted" style="margin:0">Elija al menos un vehículo y su cantidad.</p>`; return; }
   if (c.avisos.length) { box.innerHTML = `<h2 style="margin:0 0 6px;color:#a3261b">Sin precio todavía</h2><p style="margin:0">${c.avisos.map(esc).join("<br>")}</p>`; return; }
   const pg = pagos(c.total), uti = c.filas.reduce((a, f) => a + f.utilidad, 0);
@@ -748,7 +752,7 @@ $("#f-ct").onsubmit = (e) => { e.preventDefault(); const b = e.target.querySelec
         tipo: "contenedor", numero, fecha: serverTimestamp(), fecha_txt: hoy.toLocaleDateString("es-BO"), validez_dias: 7,
         asesor_uid: ME.uid, asesor_nombre: (PERFIL && PERFIL.nombre) || ME.email, asesor_tel: (PERFIL && PERFIL.telefono) || "", asesor_email: ME.email, asesor_rol: ROL,
         cliente_nombre: cliente, cliente_doc: $("#ct-doc").value.trim(), cliente_tel: $("#ct-tel").value.trim(), nota: $("#ct-nota").value.trim(),
-        mostrar_desglose: $("#ct-desglose").checked, lineas, unidades: c.U, precio: c.total, pagos: pagos(c.total),
+        mostrar_desglose: $("#ct-desglose").checked, sin_aduana: CT.g.conAduana === false, lineas, unidades: c.U, precio: c.total, pagos: pagos(c.total),
         vehiculo: { marca: "Contenedor", modelo: c.U + " vehículos", version: "" }
       });
       const url = location.origin + location.pathname.replace(/acceso\.html$/, "") + "contenedor.html?id=" + ref.id;

@@ -193,6 +193,7 @@ try {
     ${p.nota ? `<div class="nota">${esc(p.nota)}</div>` : ""}
     <div class="cond">• Cotización referencial en dólares americanos, sujeta a variación de flete, gastos portuarios y tributos al momento de la nacionalización.<br>
       • Precio por vehículo puesto en Santa Cruz de la Sierra, importando los ${U} vehículos juntos en un mismo contenedor. Si cambia la cantidad, cambia el precio.<br>
+      ${p.sin_aduana ? "• No incluye agencia despachante ni almacenaje en aduana: esos gastos los cubre el cliente en Bolivia.<br>" : ""}
       • Sujeto a disponibilidad de stock, versión y color al momento de la reserva. No constituye factura ni contrato. Validez: ${p.validez_dias || 7} días calendario.</div>
     <div class="firma"><div><b>${esc(p.asesor_nombre)}</b>Asesor de Vascruz${p.asesor_tel ? " · " + esc(p.asesor_tel) : ""}</div><div style="text-align:right"><b>José María Vásquez Aguado</b>Gerente General — Vascruz Import &amp; Export SRL</div></div>
   </div>`;
