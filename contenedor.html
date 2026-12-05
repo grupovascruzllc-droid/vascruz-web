@@ -102,6 +102,8 @@ try {
   const p = await leerPublico("proformas", id);
   if (!p || p.tipo !== "contenedor" || !Array.isArray(p.lineas)) throw 0;
   const L = p.lineas, U = p.unidades || L.reduce((a, l) => a + (l.cant || 0), 0);
+  const sinTrib = !!p.sin_aduana && !L.some(l => Number(l.tributos) > 0);
+  const notaCIF = sinTrib ? "" : " Base imponible CIF = FOB + 10% del transporte + seguro.";
   const fch = p.fecha && p.fecha.toDate ? p.fecha.toDate() : new Date();
   const fmt = (d) => d.toLocaleDateString("es-BO", { day: "2-digit", month: "long", year: "numeric" });
   const vence = new Date(fch.getTime() + (p.validez_dias || 7) * 864e5);
@@ -126,8 +128,7 @@ try {
     ...(hay("otros") ? [["Otros gastos de importación", "otros"]] : []),
     ...(hay("ga") ? [["Gravamen arancelario" + tasa("ga_pct") + " (sobre el valor CIF)", "ga"]] : []),
     ...(hay("ice") ? [["ICE" + tasa("ice_pct") + " (sobre CIF + arancel)", "ice"]] : []),
-    ["IVA importación 14,94%", "iva"],
-    ["Total tributos aduaneros", "tributos"],
+    ...(sinTrib ? [] : [["IVA importación 14,94%", "iva"], ["Total tributos aduaneros", "tributos"]]),
     ["Gestión y servicio de importación", "gestion"],
     ...(hay("descuento") ? [["Descuento", "descuento"]] : []),
   ];
@@ -138,7 +139,7 @@ try {
       <tr><td>Cantidad</td>${L.map(l => `<td>${l.cant}</td>`).join("")}</tr>
       <tr class="gran"><td>Total</td>${L.map(l => `<td>${usd(l.total)}</td>`).join("")}</tr>
     </tbody></table></div>
-    <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0">El flete marítimo y la logística de puerto del contenedor se dividen entre los ${U} vehículos. Base imponible CIF = FOB + 10% del transporte + seguro.</p>`;
+    <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0">El flete marítimo y la logística de puerto del contenedor se dividen entre los ${U} vehículos.${notaCIF}</p>`;
 
   // Opción "contenedor completo" (?v=completo): totales de todo el contenedor y, al final, el costo por vehículo.
   const completo = params.get("v") === "completo";
@@ -155,7 +156,7 @@ try {
     ["ICE", "ice"],
     ["IVA importación 14,94%", "iva"],
     ["Gestión y servicio de importación", "gestion"],
-  ].filter(([, k]) => tot(k) > 0 || ["fob", "flete", "iva", "gestion"].includes(k));
+  ].filter(([, k]) => tot(k) > 0 || ["fob", "flete", "gestion"].concat(sinTrib ? [] : ["iva"]).includes(k));
   const sumaConc = conceptos.reduce((a, [, k]) => a + tot(k), 0) - tot("descuento");
   const redondeo = Math.round(((p.precio || 0) - sumaConc) * 100) / 100;
   const bloqueCompleto = `<h3>Costo del contenedor completo (${U} ${U === 1 ? "vehículo" : "vehículos"})</h3>
@@ -170,7 +171,7 @@ try {
       ${L.map(l => `<tr><td>${esc(l.nombre)}</td><td style="text-align:right">${l.cant}</td><td style="text-align:right">${usd(l.precio)}</td><td style="text-align:right">${usd(l.total)}</td></tr>`).join("")}
       <tr class="sub"><td>Total</td><td style="text-align:right">${U}</td><td></td><td style="text-align:right">${usd(p.precio)}</td></tr>
     </tbody></table></div>
-    <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0">Todos los vehículos viajan juntos en un mismo contenedor: el flete y la logística de puerto se pagan una vez por el contenedor. Base imponible CIF = FOB + 10% del transporte + seguro.</p>`;
+    <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0">Todos los vehículos viajan juntos en un mismo contenedor: el flete y la logística de puerto se pagan una vez por el contenedor.${notaCIF}</p>`;
 
   out.innerHTML = `<div class="hoja">
     <div class="top"><img src="img/logo-sm.png" alt="Vascruz Import &amp; Export SRL">
@@ -193,7 +194,7 @@ try {
     ${p.nota ? `<div class="nota">${esc(p.nota)}</div>` : ""}
     <div class="cond">• Cotización referencial en dólares americanos, sujeta a variación de flete, gastos portuarios y tributos al momento de la nacionalización.<br>
       • Precio por vehículo puesto en Santa Cruz de la Sierra, importando los ${U} vehículos juntos en un mismo contenedor. Si cambia la cantidad, cambia el precio.<br>
-      ${p.sin_aduana ? "• No incluye agencia despachante ni almacenaje en aduana: esos gastos los cubre el cliente en Bolivia.<br>" : ""}
+      ${sinTrib ? "• <b>No incluye agencia despachante, almacenaje ni aduana</b> (tributos de importación: GA, ICE e IVA). La nacionalización en Bolivia la cubre el cliente.<br>" : p.sin_aduana ? "• No incluye agencia despachante ni almacenaje en aduana: esos gastos los cubre el cliente en Bolivia.<br>" : ""}
       • Sujeto a disponibilidad de stock, versión y color al momento de la reserva. No constituye factura ni contrato. Validez: ${p.validez_dias || 7} días calendario.</div>
     <div class="firma"><div><b>${esc(p.asesor_nombre)}</b>Asesor de Vascruz${p.asesor_tel ? " · " + esc(p.asesor_tel) : ""}</div><div style="text-align:right"><b>José María Vásquez Aguado</b>Gerente General — Vascruz Import &amp; Export SRL</div></div>
   </div>`;

@@ -192,6 +192,7 @@ button.foto:hover .thumb{filter:brightness(1.05);box-shadow:0 2px 10px rgba(0,0,
     <div class="card" style="margin-top:18px">
       <h2 style="margin:0 0 4px">2. Gastos del contenedor</h2>
       <p class="muted" style="margin:0 0 10px" id="ct-gastos-nota"></p>
+      <label style="display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:10px;font-weight:600;cursor:pointer"><input type="checkbox" id="ct-con-aduana" checked style="width:auto;margin:3px 0 0"><span>Agencia despachante, almacenaje y aduana<br><span class="muted" style="font-weight:400;font-size:.88em">Aduana = tributos: GA (gravamen arancelario), ICE si corresponde e IVA. Desmárquela si el cliente nacionaliza por su cuenta.</span></span></label>
       <div class="tbl"><table><thead><tr><th>Concepto</th><th>Se cobra</th><th class="num">Monto</th><th class="num">Valor normal</th><th class="num">Por vehículo</th></tr></thead><tbody id="ct-gastos"></tbody></table></div>
     </div>
     <div class="card" style="margin-top:18px" id="ct-res"></div>
@@ -676,12 +677,11 @@ const CT_GASTOS = [
   ["descuento", "Descuento al cliente (se resta)", "Por vehículo"],
 ];
 function ctPintarGastos() {
-  $("#ct-gastos").innerHTML = CT_GASTOS.map(([k, t, modo]) => `<tr${k === "aduana" && CT.g.conAduana === false ? ` style="opacity:.55"` : ""}><td>${k === "aduana"
-      ? `<label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:inherit;cursor:pointer"><input type="checkbox" id="ct-con-aduana" ${CT.g.conAduana === false ? "" : "checked"} style="width:auto;margin:0"> ${esc(t)}</label><span class="muted" style="font-size:.85em">Desmarque para cotizar sin despachante ni almacenaje</span>`
-      : esc(t)}</td><td>${modo}</td>
+  $("#ct-gastos").innerHTML = CT_GASTOS.map(([k, t, modo]) => `<tr${k === "aduana" && CT.g.conAduana === false ? ` style="opacity:.55"` : ""}><td>${esc(t)}</td><td>${modo}</td>
     <td class="num">${ES_ADMIN ? `<input data-g="${k}" type="number" min="0" step="10" value="${CT.g[k]}" style="width:110px;text-align:right;background:#fff8dc">` : usd(CT.g[k])}</td>
     <td class="num muted">${usd(CT.g.normal[k])}</td><td class="num" id="ctpv-${k}"></td></tr>`).join("");
   $("#ct-gastos").querySelectorAll("[data-g]").forEach(el => el.oninput = () => { CT.g[el.dataset.g] = Number(el.value) || 0; ctCalcular(); });
+  $("#ct-con-aduana").checked = CT.g.conAduana !== false;
   $("#ct-con-aduana").onchange = (e) => { CT.g.conAduana = e.target.checked; ctPintarGastos(); ctCalcular(); };
 }
 function ctCalculo() {
@@ -709,7 +709,8 @@ function ctCalculo() {
     const base = fob + (fleteU + g.cig) * P.pctTransp + g.seguro;
     const gaR = d.gaR !== null ? d.gaR : tec === "PHEV" ? P.gaPHEV : tec === "Gasolina" ? P.gaGas : P.gaBEV;
     const iceR = d.iceR !== null ? d.iceR : tec === "PHEV" ? P.icePHEV : tec === "Gasolina" ? P.iceGas : P.iceBEV;
-    const ga = base * gaR, ice = (base + ga) * iceR, iva = (base + ga + ice) * P.iva, trib = ga + ice + iva;
+    const conAd = g.conAduana !== false;
+    const ga = conAd ? base * gaR : 0, ice = conAd ? (base + ga) * iceR : 0, iva = conAd ? (base + ga + ice) * P.iva : 0, trib = ga + ice + iva;
     const gestion = g.vascruz + g.asesor;
     const sin = fob + fleteU + logU + g.seguro + g.cig + adu + g.otros + trib + gestion - g.descuento;
     const precio = Math.ceil(Math.round(sin * 1e6) / 1e6 / red) * red;
