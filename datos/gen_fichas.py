@@ -130,7 +130,7 @@ VALORES = {
   "支持Carlink": "CarLink", "荣耀车联": "Honor", "涡轮增压": "Turbo",
 }
 
-COMPANIAS = {"深蓝汽车": "Deepal (Changan)", "比亚迪": "BYD", "长安启源": "Changan Qiyuan", "埃安": "GAC AION",
+COMPANIAS = {"奇瑞新能源": "Chery (iCAR)", "汇川": "Inovance", "深蓝汽车": "Deepal (Changan)", "比亚迪": "BYD", "长安启源": "Changan Qiyuan", "埃安": "GAC AION",
              "长安马自达": "Changan Mazda", "东风日产": "Dongfeng Nissan", "广汽丰田": "GAC Toyota", "方程豹": "Fangchengbao (BYD)"}
 
 SISTEMAS = {"天枢领航视觉版": "Tianshu (navegación asistida, cámaras)", "华为乾崑智驾ADS 4 Pro": "Huawei Qiankun ADS 4 Pro",

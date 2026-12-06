@@ -12428,5 +12428,735 @@ window.VASCRUZ_FICHAS = {
 "https://car2.autoimg.cn/cardfs/product/g33/M05/43/5D/800x600_0_q95_c42_autohomecar__ChxpVmqRTJSAcp0ZAEDV0luvXOg130.jpg",
 "https://car3.autoimg.cn/cardfs/product/g34/M03/3B/1B/800x600_0_q95_c42_autohomecar__ChtpWGqRTLyAdZPpADUTIYMX3Ds791.jpg"
 ]
+},
+"iCAUR|V23|401 km RWD|2026": {
+"version_china": "2025款 401两驱进阶版",
+"autohome_spec": 70737,
+"secciones": [
+[
+"Datos generales",
+[
+[
+"Fabricante",
+"Chery (iCAR)"
+],
+[
+"Segmento",
+"SUV compacto"
+],
+[
+"Tipo de energía",
+"100% eléctrico"
+],
+[
+"Carrocería",
+"SUV 5 puertas, 5 asientos"
+],
+[
+"Lanzamiento (China)",
+"16/12/2024"
+],
+[
+"Garantía de fábrica (China)",
+"5 años o 120.000 km"
+]
+]
+],
+[
+"Rendimiento",
+[
+[
+"Autonomía eléctrica CLTC",
+"401 km"
+],
+[
+"Potencia máxima",
+"100 kW"
+],
+[
+"Potencia eléctrica",
+"136 CV"
+],
+[
+"Torque máximo",
+"180 N·m"
+],
+[
+"Aceleración 0–50 km/h",
+"4,8 s"
+],
+[
+"Velocidad máxima",
+"140 km/h"
+]
+]
+],
+[
+"Batería y carga",
+[
+[
+"Tipo de batería",
+"Litio ferrofosfato (LFP)"
+],
+[
+"Capacidad de batería",
+"59,93 kWh"
+],
+[
+"Refrigeración de batería",
+"Líquida"
+],
+[
+"Consumo eléctrico",
+"16,8 kWh/100 km"
+],
+[
+"Rango de carga rápida",
+"30–80 %"
+],
+[
+"Carga a otros equipos (V2L)",
+"3,3 kW"
+]
+]
+],
+[
+"Motor y tracción",
+[
+[
+"Tipo de motor eléctrico",
+"Imanes permanentes / síncrono"
+],
+[
+"Número de motores",
+"Un motor"
+],
+[
+"Ubicación del motor",
+"Trasero"
+],
+[
+"Motor trasero",
+"100 kW"
+],
+[
+"Tracción",
+"Trasera (RWD)"
+]
+]
+],
+[
+"Dimensiones y pesos",
+[
+[
+"Largo × ancho × alto",
+"4.220 × 1.915 × 1.845 mm"
+],
+[
+"Distancia entre ejes",
+"2.735 mm"
+],
+[
+"Trocha delantera",
+"1.613 mm"
+],
+[
+"Trocha trasera",
+"1.641 mm"
+],
+[
+"Ángulo de ataque",
+"39°"
+],
+[
+"Ángulo de salida",
+"35°"
+],
+[
+"Peso en vacío",
+"1.710 kg"
+],
+[
+"Peso máximo cargado",
+"2.085 kg"
+],
+[
+"Puertas",
+"5"
+],
+[
+"Asientos",
+"5"
+],
+[
+"Maletero trasero",
+"234–1.366 L"
+]
+]
+],
+[
+"Chasis, frenos y ruedas",
+[
+[
+"Suspensión delantera",
+"Independiente McPherson"
+],
+[
+"Suspensión trasera",
+"Independiente de cinco brazos"
+],
+[
+"Dirección",
+"Asistida eléctrica"
+],
+[
+"Estructura",
+"Monocasco"
+],
+[
+"Frenos delanteros",
+"Discos ventilados"
+],
+[
+"Frenos traseros",
+"Discos"
+],
+[
+"Freno de estacionamiento",
+"Electrónico"
+],
+[
+"Neumáticos delanteros",
+"255/55 R19"
+],
+[
+"Neumáticos traseros",
+"255/55 R19"
+]
+]
+],
+[
+"Seguridad",
+[
+[
+"Airbags frontales",
+"Conductor: sí · Acompañante: sí"
+],
+[
+"Airbags laterales",
+"Delanteros: sí · Traseros: no"
+],
+[
+"Frenos ABS",
+"Sí"
+],
+[
+"Control de estabilidad (ESP)",
+"Sí"
+],
+[
+"Monitoreo de presión de neumáticos",
+"Sí, con lectura de presión"
+],
+[
+"Anclajes ISOFIX",
+"Sí"
+],
+[
+"Alerta de fatiga",
+"Sí"
+]
+]
+],
+[
+"Asistencias de manejo",
+[
+[
+"Control crucero",
+"Velocidad fija"
+],
+[
+"Sensores de estacionamiento",
+"Delanteros: sí · Traseros: sí"
+],
+[
+"Auto Hold",
+"Sí"
+],
+[
+"Asistente de pendiente",
+"Sí"
+],
+[
+"Control de descenso",
+"Sí"
+],
+[
+"Modos de manejo",
+"Sport, Eco, Normal/Confort, Nieve, Personalizado"
+],
+[
+"Freno regenerativo",
+"Sí"
+]
+]
+],
+[
+"Confort y tecnología",
+[
+[
+"Pantalla central",
+"15,4\""
+],
+[
+"Conexión con el celular",
+"Apple CarPlay, Huawei HiCar, CarLink"
+],
+[
+"Control por voz",
+"Multimedia, Navegación, Teléfono, Aire acondicionado, Ventanas, Calefacción de asientos"
+],
+[
+"Red móvil",
+"5G"
+],
+[
+"Auto conectado (app)",
+"Sí"
+],
+[
+"Actualizaciones remotas (OTA)",
+"Sí"
+],
+[
+"Arranque sin llave",
+"Sí"
+],
+[
+"Luces bajas",
+"LED"
+],
+[
+"Luces altas",
+"LED"
+],
+[
+"Luces diurnas LED",
+"Sí"
+],
+[
+"Encendido automático de luces",
+"Sí"
+],
+[
+"Volante",
+"Cuero"
+],
+[
+"Tapizado",
+"Símil cuero"
+],
+[
+"Ajustes asiento del conductor",
+"Adelante/atrás, respaldo, altura"
+],
+[
+"Asientos delanteros",
+"Calefacción"
+],
+[
+"Asientos traseros abatibles",
+"Abatibles por partes"
+],
+[
+"Parlantes",
+"7 parlantes"
+],
+[
+"Aire acondicionado",
+"Automático"
+],
+[
+"Bomba de calor",
+"Sí"
+],
+[
+"Filtro de aire PM2.5",
+"Sí"
+]
+]
+]
+],
+"galeria": [
+"https://car3.autoimg.cn/cardfs/product/g33/M04/4D/3E/800x600_0_q95_c42_autohomecar__ChxpVWr3SliALPcNAGq6qnDmFTE791.jpg",
+"https://car3.autoimg.cn/cardfs/product/g33/M06/4D/3E/800x600_0_q95_c42_autohomecar__ChxpVWr3SliAQJuQAGXPK5PNPNs702.jpg",
+"https://car3.autoimg.cn/cardfs/product/g33/M01/4D/BF/800x600_0_q95_c42_autohomecar__ChxpVmr3SleAZ-ZTAGnKksfboZM698.jpg",
+"https://car3.autoimg.cn/cardfs/product/g33/M01/0F/2D/800x600_0_q95_c42_autohomecar__ChxpVWsA7x2ACOYrABqU1nV7rxU152.jpg",
+"https://car2.autoimg.cn/cardfs/product/g33/M06/4D/3E/800x600_0_q95_c42_autohomecar__ChxpVWr3SmWAFGxmAFRCNxCqqz4711.jpg",
+"https://car2.autoimg.cn/cardfs/product/g33/M00/4D/40/800x600_0_q95_c42_autohomecar__ChxpVWr3SqqAM5XHAFlD2hRgiFs946.jpg"
+]
+},
+"iCAUR|V23|Premium 501 km AWD|2026": {
+"version_china": "2025款 501四驱高阶版",
+"autohome_spec": 67378,
+"secciones": [
+[
+"Datos generales",
+[
+[
+"Fabricante",
+"Chery (iCAR)"
+],
+[
+"Segmento",
+"SUV compacto"
+],
+[
+"Tipo de energía",
+"100% eléctrico"
+],
+[
+"Carrocería",
+"SUV 5 puertas, 5 asientos"
+],
+[
+"Lanzamiento (China)",
+"16/12/2024"
+],
+[
+"Garantía de fábrica (China)",
+"5 años o 120.000 km"
+]
+]
+],
+[
+"Rendimiento",
+[
+[
+"Autonomía eléctrica CLTC",
+"501 km"
+],
+[
+"Potencia máxima",
+"155 kW"
+],
+[
+"Potencia eléctrica",
+"211 CV"
+],
+[
+"Torque máximo",
+"292 N·m"
+],
+[
+"Aceleración 0–50 km/h",
+"3,5 s"
+],
+[
+"Velocidad máxima",
+"140 km/h"
+]
+]
+],
+[
+"Batería y carga",
+[
+[
+"Capacidad de batería",
+"81,76 kWh"
+],
+[
+"Refrigeración de batería",
+"Líquida"
+],
+[
+"Consumo eléctrico",
+"17,3 kWh/100 km"
+],
+[
+"Rango de carga rápida",
+"30–80 %"
+],
+[
+"Carga a otros equipos (V2L)",
+"3,3 kW"
+]
+]
+],
+[
+"Motor y tracción",
+[
+[
+"Número de motores",
+"Dos motores"
+],
+[
+"Ubicación del motor",
+"Delantero + trasero"
+],
+[
+"Motor delantero",
+"55 kW"
+],
+[
+"Motor trasero",
+"100 kW"
+],
+[
+"Tracción",
+"4×4 de dos motores"
+],
+[
+"Tipo de 4×4",
+"4×4 eléctrico"
+]
+]
+],
+[
+"Dimensiones y pesos",
+[
+[
+"Largo × ancho × alto",
+"4.220 × 1.915 × 1.845 mm"
+],
+[
+"Distancia entre ejes",
+"2.735 mm"
+],
+[
+"Trocha delantera",
+"1.613 mm"
+],
+[
+"Trocha trasera",
+"1.641 mm"
+],
+[
+"Ángulo de ataque",
+"41°"
+],
+[
+"Ángulo de salida",
+"35°"
+],
+[
+"Peso en vacío",
+"1.825 kg"
+],
+[
+"Peso máximo cargado",
+"2.200 kg"
+],
+[
+"Puertas",
+"5"
+],
+[
+"Asientos",
+"5"
+],
+[
+"Maletero trasero",
+"234–744 L"
+]
+]
+],
+[
+"Chasis, frenos y ruedas",
+[
+[
+"Suspensión delantera",
+"Independiente McPherson"
+],
+[
+"Suspensión trasera",
+"Independiente de cinco brazos"
+],
+[
+"Dirección",
+"Asistida eléctrica"
+],
+[
+"Estructura",
+"Monocasco"
+],
+[
+"Frenos delanteros",
+"Discos ventilados"
+],
+[
+"Frenos traseros",
+"Discos"
+],
+[
+"Freno de estacionamiento",
+"Electrónico"
+],
+[
+"Neumáticos delanteros",
+"265/45 R21"
+],
+[
+"Neumáticos traseros",
+"265/45 R21"
+]
+]
+],
+[
+"Seguridad",
+[
+[
+"Airbags frontales",
+"Conductor: sí · Acompañante: sí"
+],
+[
+"Airbags laterales",
+"Delanteros: sí · Traseros: no"
+],
+[
+"Frenos ABS",
+"Sí"
+],
+[
+"Control de estabilidad (ESP)",
+"Sí"
+],
+[
+"Monitoreo de presión de neumáticos",
+"Sí, con lectura de presión"
+],
+[
+"Anclajes ISOFIX",
+"Sí"
+]
+]
+],
+[
+"Asistencias de manejo",
+[
+[
+"Control crucero",
+"Velocidad fija"
+],
+[
+"Sensores de estacionamiento",
+"Delanteros: sí · Traseros: sí"
+],
+[
+"Auto Hold",
+"Sí"
+],
+[
+"Asistente de pendiente",
+"Sí"
+],
+[
+"Control de descenso",
+"Sí"
+],
+[
+"Modos de manejo",
+"Sport, Eco, Normal/Confort, Todoterreno, Nieve, Personalizado"
+],
+[
+"Freno regenerativo",
+"Sí"
+]
+]
+],
+[
+"Confort y tecnología",
+[
+[
+"Pantalla central",
+"15,4\""
+],
+[
+"Conexión con el celular",
+"Apple CarPlay"
+],
+[
+"Control por voz",
+"Multimedia, Navegación, Teléfono, Aire acondicionado, Ventanas, Calefacción de asientos"
+],
+[
+"Red móvil",
+"5G"
+],
+[
+"Auto conectado (app)",
+"Sí"
+],
+[
+"Actualizaciones remotas (OTA)",
+"Sí"
+],
+[
+"Arranque sin llave",
+"Sí"
+],
+[
+"Luces bajas",
+"LED"
+],
+[
+"Luces altas",
+"LED"
+],
+[
+"Luces diurnas LED",
+"Sí"
+],
+[
+"Encendido automático de luces",
+"Sí"
+],
+[
+"Volante",
+"Cuero"
+],
+[
+"Tapizado",
+"Símil cuero"
+],
+[
+"Ajustes asiento del conductor",
+"Adelante/atrás, respaldo, altura"
+],
+[
+"Asientos delanteros",
+"Calefacción"
+],
+[
+"Asientos traseros abatibles",
+"Abatibles por partes"
+],
+[
+"Parlantes",
+"7 parlantes"
+],
+[
+"Aire acondicionado",
+"Automático"
+],
+[
+"Bomba de calor",
+"Sí"
+],
+[
+"Filtro de aire PM2.5",
+"Sí"
+]
+]
+]
+],
+"galeria": [
+"https://car3.autoimg.cn/cardfs/product/g33/M04/4D/3E/800x600_0_q95_c42_autohomecar__ChxpVWr3SliALPcNAGq6qnDmFTE791.jpg",
+"https://car3.autoimg.cn/cardfs/product/g33/M06/4D/3E/800x600_0_q95_c42_autohomecar__ChxpVWr3SliAQJuQAGXPK5PNPNs702.jpg",
+"https://car3.autoimg.cn/cardfs/product/g33/M01/4D/BF/800x600_0_q95_c42_autohomecar__ChxpVmr3SleAZ-ZTAGnKksfboZM698.jpg",
+"https://car3.autoimg.cn/cardfs/product/g33/M01/0F/2D/800x600_0_q95_c42_autohomecar__ChxpVWsA7x2ACOYrABqU1nV7rxU152.jpg",
+"https://car2.autoimg.cn/cardfs/product/g33/M06/4D/3E/800x600_0_q95_c42_autohomecar__ChxpVWr3SmWAFGxmAFRCNxCqqz4711.jpg",
+"https://car2.autoimg.cn/cardfs/product/g33/M00/4D/40/800x600_0_q95_c42_autohomecar__ChxpVWr3SqqAM5XHAFlD2hRgiFs946.jpg"
+]
 }
 };

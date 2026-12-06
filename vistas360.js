@@ -1,6 +1,6 @@
 // Vistas 360° por modelo (visor de Autohome / 汽车之家, pano.autohome.com.cn).
 // Clave: "Marca|Modelo" exactamente como está en la hoja Base de Datos del Excel.
-// Verificado el 14-nov-2026. BYD Shark 6: no se vende en China, Autohome no tiene vista 360°.
+// Verificado el 14-nov-2026 (iCAUR V23: 6-dic-2026). BYD Shark 6: no se vende en China, Autohome no tiene vista 360°.
 (function () {
   var A = "https://pano.autohome.com.cn/car/";
   function v(ext, int) { return { exterior: ext ? A + "ext/" + ext : null, interior: int ? A + "pano/" + int : null }; }
@@ -18,6 +18,7 @@
     "Nissan|NX8":          v(76408, 76408), // 日产NX8
     "Toyota|bZ3X":         v(77656, 77656), // 铂智3X
     "Toyota|BZ5":          v(78978, 78978), // 丰田bZ5 2027款 550 PRO
-    "BYD|Leopard 7":       v(76557, 76557)  // 方程豹 钛7
+    "BYD|Leopard 7":       v(76557, 76557), // 方程豹 钛7
+    "iCAUR|V23":           v(67378, 67378)  // iCAR 超级V23 2025款 501四驱
   };
 })();
