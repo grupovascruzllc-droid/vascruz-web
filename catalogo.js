@@ -1,6 +1,6 @@
 // Generado automáticamente desde el Excel de Vascruz con "Actualizar web". No editar a mano.
 window.VASCRUZ_CATALOGO = {
- "actualizado": "2026-12-05T20:41:17Z",
+ "actualizado": "2026-12-06T15:17:53Z",
  "modelos": [
   {
    "id": 1,
@@ -981,6 +981,62 @@ window.VASCRUZ_CATALOGO = {
     "carga": "CLTC 400 km",
     "destacado": "Caja frigorífica · peso bruto 4.495 kg · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
    }
+  },
+  {
+   "id": 40,
+   "marca": "iCAUR",
+   "modelo": "V23",
+   "version": "401 km RWD",
+   "anio": "2026",
+   "tec": "BEV",
+   "tipo": "SUV compacto",
+   "cat": "Auto",
+   "ga": 0,
+   "ice": 0,
+   "cont": null,
+   "autonomia": 401,
+   "colores": "Consultar colores disponibles",
+   "precio": null,
+   "foto": "img/autos/40_iCAUR_V23.jpg",
+   "ficha": {
+    "bateria": "59,93 kWh LFP",
+    "bateria_destacado": "59,9 kWh",
+    "potencia": "100 kW (134 hp) · 180 Nm · 1 motor trasero",
+    "potencia_destacado": "134 hp",
+    "traccion": "Trasera (RWD)",
+    "dimensiones": "4.220 × 1.915 × 1.845 mm",
+    "distancia_ejes": "2.735 mm",
+    "carga": "DC 85 kW · 20–80 % en 36 min",
+    "destacado": "Pantalla 15,4 pulgadas · asientos delanteros ventilados · V2L 3,3 kW · aro 19"
+   }
+  },
+  {
+   "id": 41,
+   "marca": "iCAUR",
+   "modelo": "V23",
+   "version": "Premium 501 km AWD",
+   "anio": "2026",
+   "tec": "BEV",
+   "tipo": "SUV compacto",
+   "cat": "Auto",
+   "ga": 0,
+   "ice": 0,
+   "cont": null,
+   "autonomia": 501,
+   "colores": "Consultar colores disponibles",
+   "precio": null,
+   "foto": "img/autos/40_iCAUR_V23.jpg",
+   "ficha": {
+    "bateria": "81,8 kWh NMC",
+    "bateria_destacado": "81,8 kWh",
+    "potencia": "155 kW (208 hp) · 292 Nm · 2 motores",
+    "potencia_destacado": "208 hp",
+    "traccion": "Integral (AWD)",
+    "dimensiones": "4.220 × 1.915 × 1.845 mm",
+    "distancia_ejes": "2.735 mm",
+    "carga": "DC 104 kW · 20–80 % en 42 min",
+    "destacado": "Cámara 540° · pantalla 15,4 pulgadas · asientos delanteros ventilados · V2L 3,3 kW · aro 21"
+   }
   }
  ],
  "fotos_origen": {
@@ -1019,6 +1075,7 @@ window.VASCRUZ_CATALOGO = {
   "34_FOTON_Xiangling_Plataforma.jpg": "69bd62cd8d8a7e13191fe1221179da91a87f5b64",
   "35_FOTON_Xiangling_Furgon.jpg": "f52c89cf003a4b6600ea6b62ec0c99485b7b41c7",
   "36_FOTON_Xiangling_Frigorifico.jpg": "6b493e2b864e2a41ed0cbbfd1ddf52316597168f",
-  "37_BYD_T5.jpg": "fb6cbd67209a1bd08060d404e13b88b6ac909b99"
+  "37_BYD_T5.jpg": "fb6cbd67209a1bd08060d404e13b88b6ac909b99",
+  "40_iCAUR_V23.jpg": "cc5a82e808bbba68947618027b7c165ef1a0482c"
  }
 };
