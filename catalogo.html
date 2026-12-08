@@ -66,7 +66,7 @@ h2{font:700 18px var(--display);margin:2px 0}
 <div id="out"><p style="text-align:center;padding:60px;color:#5f5d58">Cargando catálogo…</p></div>
 <a class="btn btn-gold flotante" id="wa-float" hidden target="_blank" rel="noopener">WhatsApp</a>
 
-<script src="catalogo.js"></script>
+<script>/* Pide siempre el catálogo más reciente (evita versiones guardadas en caché) */document.write('<script src="catalogo.js?v='+Math.floor(Date.now()/60000)+'"><\/script>');</script>
 <script type="module">
 import { leerPublico, usd, esc, nombreAuto, telWa, listoParaImprimir } from "./publico.js?v=1";
 const params = new URLSearchParams(location.search);

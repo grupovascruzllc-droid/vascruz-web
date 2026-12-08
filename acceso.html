@@ -388,7 +388,7 @@ button.foto:hover .thumb{filter:brightness(1.05);box-shadow:0 2px 10px rgba(0,0,
   <figure><img id="visor-img" alt=""><figcaption id="visor-txt"></figcaption></figure>
 </div>
 
-<script src="catalogo.js"></script>
+<script>/* Pide siempre el catálogo más reciente (evita versiones guardadas en caché) */document.write('<script src="catalogo.js?v='+Math.floor(Date.now()/60000)+'"><\/script>');</script>
 <script>document.write('<script src="datos/transito.js?v='+Math.floor(Date.now()/60000)+'"><\/script>');</script>
 <script type="module">
 import {
