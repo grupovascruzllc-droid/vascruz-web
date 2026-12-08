@@ -1,6 +1,6 @@
 // Generado automáticamente desde el Excel de Vascruz con "Actualizar web". No editar a mano.
 window.VASCRUZ_CATALOGO = {
- "actualizado": "2026-12-06T15:17:53Z",
+ "actualizado": "2026-12-08T20:18:32Z",
  "modelos": [
   {
    "id": 1,
@@ -1037,6 +1037,62 @@ window.VASCRUZ_CATALOGO = {
     "carga": "DC 104 kW · 20–80 % en 42 min",
     "destacado": "Cámara 540° · pantalla 15,4 pulgadas · asientos delanteros ventilados · V2L 3,3 kW · aro 21"
    }
+  },
+  {
+   "id": 42,
+   "marca": "Wuling",
+   "modelo": "Yangguang",
+   "version": "Minibús 14 plazas 440 km",
+   "anio": "2026",
+   "tec": "BEV",
+   "tipo": "Minibús (van de pasajeros)",
+   "cat": "Auto",
+   "ga": 0,
+   "ice": 0,
+   "cont": null,
+   "autonomia": 440,
+   "colores": "Consultar colores disponibles",
+   "precio": null,
+   "foto": "img/autos/42_Wuling_Yangguang.jpg",
+   "ficha": {
+    "bateria": "56,2 kWh LFP",
+    "bateria_destacado": "56,2 kWh",
+    "potencia": "100 kW (134 hp) · 200 Nm · 1 motor trasero",
+    "potencia_destacado": "134 hp",
+    "traccion": "Trasera (RWD)",
+    "dimensiones": "5.010 × 1.800 × 1.960 mm",
+    "distancia_ejes": "3.050 mm",
+    "carga": "30–80 % en 20 min",
+    "destacado": "14 asientos de cuero · piso de aluminio · cargador de pared 7 kW incluido · CarPlay · cámara de retroceso"
+   }
+  },
+  {
+   "id": 43,
+   "marca": "FOTON",
+   "modelo": "Miler",
+   "version": "Caja plana · 2.0 gasolina · manual 5 vel. · 4x2",
+   "anio": "2026",
+   "tec": "Gasolina",
+   "tipo": "Camión caja plana",
+   "cat": "Camión",
+   "ga": 0.05,
+   "ice": 0.05,
+   "cont": 2,
+   "autonomia": null,
+   "colores": "Blanco (otros colores a consultar)",
+   "precio": null,
+   "foto": "img/autos/43_FOTON_Miler.jpg",
+   "ficha": {
+    "bateria": "Motor Dongan DAN20L 2,0 L a gasolina · manual de 5 velocidades",
+    "bateria_destacado": "2,0 L",
+    "potencia": "106 kW (144 PS) · 195 Nm",
+    "potencia_destacado": "144 PS",
+    "traccion": "Trasera (4x2)",
+    "dimensiones": "5.040 × 1.840 × 2.065 mm",
+    "distancia_ejes": "2.700 mm",
+    "carga": "Peso bruto 3,5 t · caja plana 3.380 × 1.850 × 400 mm",
+    "destacado": "Cabina de 3 plazas · ABS · A/C manual · MP3 + Bluetooth · tanque 60 L"
+   }
   }
  ],
  "fotos_origen": {
@@ -1076,6 +1132,8 @@ window.VASCRUZ_CATALOGO = {
   "35_FOTON_Xiangling_Furgon.jpg": "f52c89cf003a4b6600ea6b62ec0c99485b7b41c7",
   "36_FOTON_Xiangling_Frigorifico.jpg": "6b493e2b864e2a41ed0cbbfd1ddf52316597168f",
   "37_BYD_T5.jpg": "fb6cbd67209a1bd08060d404e13b88b6ac909b99",
-  "40_iCAUR_V23.jpg": "cc5a82e808bbba68947618027b7c165ef1a0482c"
+  "40_iCAUR_V23.jpg": "cc5a82e808bbba68947618027b7c165ef1a0482c",
+  "42_Wuling_Yangguang.jpg": "1cf29109d68aea93b9e3bbb68d67eb2955222b56",
+  "43_FOTON_Miler.jpg": "7267144d96f7160c365a623b8834942742486745"
  }
 };
