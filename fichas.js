@@ -13158,5 +13158,256 @@ window.VASCRUZ_FICHAS = {
 "https://car2.autoimg.cn/cardfs/product/g33/M06/4D/3E/800x600_0_q95_c42_autohomecar__ChxpVWr3SmWAFGxmAFRCNxCqqz4711.jpg",
 "https://car2.autoimg.cn/cardfs/product/g33/M00/4D/40/800x600_0_q95_c42_autohomecar__ChxpVWr3SqqAM5XHAFlD2hRgiFs946.jpg"
 ]
+},
+"Wuling|Yangguang|Minibús 14 plazas 440 km|2026": {
+"version_china": "2026款 440km 客车版舒适型 9座",
+"autohome_spec": 1023086,
+"secciones": [
+[
+"Datos generales",
+[
+[
+"Fabricante",
+"SAIC-GM-Wuling"
+],
+[
+"Segmento",
+"Minibús / van liviana"
+],
+[
+"Tipo de energía",
+"100% eléctrico"
+],
+[
+"Carrocería",
+"Minibús (pasajeros)"
+],
+[
+"Lanzamiento (China)",
+"13/04/2026"
+]
+]
+],
+[
+"Rendimiento",
+[
+[
+"Autonomía eléctrica CLTC",
+"440 km"
+],
+[
+"Potencia máxima",
+"100 kW"
+],
+[
+"Potencia eléctrica",
+"136 CV"
+],
+[
+"Torque máximo",
+"200 N·m"
+],
+[
+"Velocidad máxima",
+"100 km/h"
+]
+]
+],
+[
+"Batería y carga",
+[
+[
+"Tipo de batería",
+"Litio ferrofosfato (LFP)"
+],
+[
+"Capacidad de batería",
+"56,2 kWh"
+],
+[
+"Fabricante de celdas",
+"Sunwoda, REPT"
+],
+[
+"Refrigeración de batería",
+"Líquida"
+],
+[
+"Rango de carga rápida",
+"30–80 %"
+]
+]
+],
+[
+"Motor y tracción",
+[
+[
+"Tipo de motor eléctrico",
+"Imanes permanentes / síncrono"
+],
+[
+"Número de motores",
+"Un motor"
+],
+[
+"Ubicación del motor",
+"Trasero"
+],
+[
+"Motor trasero",
+"100 kW"
+],
+[
+"Tracción",
+"Trasera (RWD)"
+]
+]
+],
+[
+"Dimensiones y pesos",
+[
+[
+"Largo × ancho × alto",
+"5.010 × 1.800 × 1.960 mm"
+],
+[
+"Distancia entre ejes",
+"3.050 mm"
+],
+[
+"Trocha delantera",
+"1.566 mm"
+],
+[
+"Trocha trasera",
+"1.566 mm"
+],
+[
+"Ángulo de ataque",
+"19°"
+],
+[
+"Ángulo de salida",
+"18°"
+],
+[
+"Peso máximo cargado",
+"2.550 kg"
+],
+[
+"Puertas",
+"4"
+],
+[
+"Asientos",
+"14 (la versión china trae 9; el proveedor la entrega con 14)"
+]
+]
+],
+[
+"Chasis, frenos y ruedas",
+[
+[
+"Suspensión delantera",
+"Independiente McPherson"
+],
+[
+"Suspensión trasera",
+"Ballestas (eje rígido)"
+],
+[
+"Dirección",
+"Asistida eléctrica"
+],
+[
+"Estructura",
+"Monocasco"
+],
+[
+"Frenos delanteros",
+"Discos"
+],
+[
+"Frenos traseros",
+"Tambor"
+],
+[
+"Freno de estacionamiento",
+"Manual (palanca)"
+],
+[
+"Neumáticos delanteros",
+"195/70 R15"
+],
+[
+"Neumáticos traseros",
+"195/70 R15"
+]
+]
+],
+[
+"Seguridad",
+[
+[
+"Airbags frontales",
+"Conductor: sí · Acompañante: no"
+],
+[
+"Frenos ABS",
+"Sí"
+]
+]
+],
+[
+"Asistencias de manejo",
+[
+[
+"Sensores de estacionamiento",
+"Delanteros: no · Traseros: sí"
+]
+]
+],
+[
+"Confort y tecnología",
+[
+[
+"Luces bajas",
+"LED"
+],
+[
+"Luces altas",
+"LED"
+],
+[
+"Volante",
+"Plástico"
+],
+[
+"Tapizado",
+"Cuero (versión de 14 plazas)"
+],
+[
+"Ajustes asiento del conductor",
+"Adelante/atrás, respaldo"
+],
+[
+"Parlantes",
+"2 parlantes"
+],
+[
+"Aire acondicionado",
+"Manual"
+]
+]
+]
+],
+"galeria": [
+"https://car3.autoimg.cn/cardfs/product/g34/M08/60/1C/800x600_0_q95_c42_autohomecar__ChxpWGoENnOAcH3AACmJyFJQwLQ277.jpg",
+"https://car3.autoimg.cn/cardfs/product/g34/M07/60/14/800x600_0_q95_c42_autohomecar__ChxpV2oENnOAUWmyACkZV61r8KM597.jpg",
+"https://car2.autoimg.cn/cardfs/product/g34/M06/60/1C/800x600_0_q95_c42_autohomecar__ChxpWGoENnOAd7yHACsAeNr7vng101.jpg",
+"https://car3.autoimg.cn/cardfs/product/g34/M07/5D/E8/800x600_0_q95_c42_autohomecar__ChtpWGoENnOAAFIsACm0aedr3Ok317.jpg",
+"https://car2.autoimg.cn/cardfs/product/g34/M03/60/14/800x600_0_q95_c42_autohomecar__ChxpV2oENnuAWC9BADxM8v2DBDg672.jpg",
+"https://car3.autoimg.cn/cardfs/product/g34/M04/5D/E9/800x600_0_q95_c42_autohomecar__ChtpWGoENoGAeJ9GABoE79vRpS8372.jpg"
+]
 }
 };

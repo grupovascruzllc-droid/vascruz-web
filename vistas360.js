@@ -19,6 +19,7 @@
     "Toyota|bZ3X":         v(77656, 77656), // 铂智3X
     "Toyota|BZ5":          v(78978, 78978), // 丰田bZ5 2027款 550 PRO
     "BYD|Leopard 7":       v(76557, 76557), // 方程豹 钛7
-    "iCAUR|V23":           v(67378, 67378)  // iCAR 超级V23 2025款 501四驱
+    "iCAUR|V23":           v(67378, 67378), // iCAR 超级V23 2025款 501四驱
+    "Wuling|Yangguang":    v(1023085, null) // 五菱扬光 2026款 440km 客车版 (solo exterior)
   };
 })();

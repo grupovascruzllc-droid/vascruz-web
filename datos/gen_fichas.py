@@ -99,7 +99,7 @@ UNIDADES = {
 
 VALORES = {
   "●": "Sí", "○": "Opcional", "纯电动": "100% eléctrico", "插电式混合动力": "Híbrido enchufable (PHEV)", "增程式": "Eléctrico de autonomía extendida",
-  "紧凑型SUV": "SUV compacto", "中型SUV": "SUV mediano", "中大型SUV": "SUV mediano-grande", "小型SUV": "SUV pequeño",
+  "紧凑型SUV": "SUV compacto", "轻客": "Minibús / van liviana", "客车": "Minibús (pasajeros)", "纵置钢板弹簧": "Ballestas (eje rígido)", "鼓式": "Tambor", "手刹": "Manual (palanca)", "铁": "Acero", "钢": "Acero", "手动空调": "Manual", "织物": "Tela", "平开门+侧滑门": "Batientes + corrediza lateral", "侧滑门": "Corrediza lateral", "右侧手动": "Derecha, manual", "八年或60万公里": "8 años o 600.000 km", "中型SUV": "SUV mediano", "中大型SUV": "SUV mediano-grande", "小型SUV": "SUV pequeño",
   "小型车": "Auto pequeño", "紧凑型车": "Auto compacto", "SUV": "SUV", "两厢车": "Hatchback",
   "5门5座SUV": "SUV 5 puertas, 5 asientos", "5门4座两厢车": "Hatchback 5 puertas, 4 asientos", "5门5座两厢车": "Hatchback 5 puertas, 5 asientos",
   "永磁/同步": "Imanes permanentes / síncrono", "单电机": "Un motor", "双电机": "Dos motores", "前置": "Delantero", "后置": "Trasero",
@@ -130,7 +130,7 @@ VALORES = {
   "支持Carlink": "CarLink", "荣耀车联": "Honor", "涡轮增压": "Turbo",
 }
 
-COMPANIAS = {"奇瑞新能源": "Chery (iCAR)", "汇川": "Inovance", "深蓝汽车": "Deepal (Changan)", "比亚迪": "BYD", "长安启源": "Changan Qiyuan", "埃安": "GAC AION",
+COMPANIAS = {"上汽通用五菱": "SAIC-GM-Wuling", "欣旺达": "Sunwoda", "瑞浦赛克": "REPT", "奇瑞新能源": "Chery (iCAR)", "汇川": "Inovance", "深蓝汽车": "Deepal (Changan)", "比亚迪": "BYD", "长安启源": "Changan Qiyuan", "埃安": "GAC AION",
              "长安马自达": "Changan Mazda", "东风日产": "Dongfeng Nissan", "广汽丰田": "GAC Toyota", "方程豹": "Fangchengbao (BYD)"}
 
 SISTEMAS = {"天枢领航视觉版": "Tianshu (navegación asistida, cámaras)", "华为乾崑智驾ADS 4 Pro": "Huawei Qiankun ADS 4 Pro",
