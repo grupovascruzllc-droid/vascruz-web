@@ -69,7 +69,7 @@ h2{font:700 20px var(--display);margin:4px 0 2px}
 <script type="module">
 import { leerPublico, usd, esc, nombreAuto, telWa, listoParaImprimir } from "./publico.js?v=1";
 import { descargarPDF, abrirPDF, esIOS, esSafari } from "./pdf.js?v=2";
-import { tablaDetalle, CSS_DETALLE } from "./detalle.js?v=7";
+import { tablaDetalle, CSS_DETALLE } from "./detalle.js?v=8";
 document.head.insertAdjacentHTML("beforeend", `<style>${CSS_DETALLE}
 .ficha{display:grid;grid-template-columns:1fr 1fr;gap:2px 24px;font-size:13px;margin-top:14px}
 .ficha div{padding:3px 0;border-bottom:1px dotted var(--line)}.ficha span{color:var(--muted);display:inline-block;min-width:96px}
@@ -171,7 +171,9 @@ try {
         <table class="datos">${filas.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table></div>
     </div>
     <div class="precio">
-      <div class="tot"><span>Precio puesto en Santa Cruz de la Sierra</span><b>${usd(p.precio)}</b></div>
+      ${p.descuento > 0 ? `<div class="tot" style="font-weight:400;font-size:14px;padding-bottom:0"><span>Precio de lista</span><span>${usd(p.precio_lista || p.precio + p.descuento)}</span></div>
+      <div class="tot" style="font-weight:400;font-size:14px;color:#a3261b;padding-top:2px"><span>Descuento especial</span><span>-${usd(p.descuento)}</span></div>` : ""}
+      <div class="tot"><span>Precio puesto en Santa Cruz de la Sierra${p.descuento > 0 ? " con descuento" : ""}</span><b>${usd(p.precio)}</b></div>
       <table class="plan"><tr><th>Plan de pagos</th><th>Momento</th><th>Monto</th></tr>
         <tr><td>1.er pago — Reserva (50%)</td><td>Al confirmar la compra</td><td>${usd(pg[0])}</td></tr>
         <tr><td>2.º pago — Chasis (30%)</td><td>Con el número de chasis asignado</td><td>${usd(pg[1])}</td></tr>

@@ -160,6 +160,8 @@ button.foto:hover .thumb{filter:brightness(1.05);box-shadow:0 2px 10px rgba(0,0,
         <div id="c-transp-box" hidden><label for="c-transp">Transporte desde China <span class="pill">Solo administrador</span></label><select id="c-transp"></select>
           <div id="c-cap-box" hidden><label for="c-cap">Camiones por contenedor 40 HC</label><input id="c-cap" type="number" min="1" max="6" value="2" style="max-width:120px"></div>
           <p class="muted" id="c-transp-nota" style="margin:4px 0 0;font-size:13px"></p></div>
+        <div id="c-desc-box" hidden><label for="c-desc">Descuento al cliente (USD) <span class="pill">Solo administrador</span></label>
+          <input id="c-desc" type="number" min="0" step="10" placeholder="0" style="max-width:200px;background:#fff8dc"></div>
         <label for="c-cliente">Nombre del cliente</label><input id="c-cliente" required>
         <div class="row2">
           <div><label for="c-doc">CI o NIT del cliente <span class="muted">(opcional)</span></label><input id="c-doc"></div>
@@ -400,7 +402,7 @@ import {
   serverTimestamp, usd, esc, nombreAuto, errorEs, crearCuenta, telWa,
   updatePassword, EmailAuthProvider, reauthenticateWithCredential, usuarioAEmail, esUsuarioCelular, usuarioVisible, claveSeisNumeros
 } from "./fb.js?v=5";
-import { tablaDetalle, CSS_DETALLE, usd2, detalleModo } from "./detalle.js?v=7";
+import { tablaDetalle, CSS_DETALLE, usd2, detalleModo } from "./detalle.js?v=8";
 import { iniciarPedidos, CSS_PEDIDOS } from "./pedidos.js?v=4";
 import { iniciarEEUU } from "./eeuu.js?v=5";
 document.head.insertAdjacentHTML("beforeend", `<style>${CSS_DETALLE}${CSS_PEDIDOS}</style>`);
@@ -581,12 +583,13 @@ async function cotizador() {
   // Cotización detallada: solo asesores de importación y administradores
   if ((ROL === "asesor" || ROL === "admin") && !DETALLE) await cargarDetalle();
   $("#ver-det").hidden = !(DETALLE && DETALLE.desglose && Object.keys(DETALLE.desglose).length);
+  $("#c-desc-box").hidden = !ES_ADMIN;
   const sel = $("#c-auto");
   if (!sel.options.length) {
     const lista = CAT.filter(m => PRECIOS.precios && PRECIOS.precios[m.id]);
     if (!lista.length) { $("#cot-prev").innerHTML = "<p class='muted'>Aún no hay precios cargados. El administrador debe usar \"Actualizar precios\".</p>"; }
     sel.innerHTML = lista.map(m => `<option value="${m.id}">${esc(nombreAuto(m))} — ${usd(PRECIOS.precios[m.id])}</option>`).join("");
-    sel.onchange = () => { colores(); pintarTransp(); vista(); }; $("#c-color").onchange = vista; $("#c-transp").onchange = cambioTransp; $("#c-cap").oninput = cambioTransp;
+    sel.onchange = () => { colores(); pintarTransp(); vista(); }; $("#c-color").onchange = vista; $("#c-transp").onchange = cambioTransp; $("#c-cap").oninput = cambioTransp; $("#c-desc").oninput = vista;
     colores(); pintarTransp(); vista();
   }
   misProformas();
@@ -606,7 +609,18 @@ function modosAuto(m) {
   const cap = d.cont > 0 ? d.cont : capAdmin();
   return { d, cap, def: d.roro ? "roro" : "cont", cont: detalleModo({ ...d, cont: cap }, "cont", P), roro: detalleModo(d, "roro", P) };
 }
+// Descuento al cliente (solo el administrador): se resta del precio puesto en Santa Cruz.
+function descuentoAdmin(lista) {
+  if (!ES_ADMIN) return 0;
+  const n = Math.round(Number($("#c-desc").value) || 0);
+  return n > 0 && n < lista ? n : 0;
+}
 function transporte(m) {
+  const T = transporteBase(m), desc = descuentoAdmin(T.precio);
+  if (!desc) return { ...T, lista: T.precio, desc: 0 };
+  return { ...T, lista: T.precio, desc, precio: T.precio - desc, det: T.det ? { ...T.det, descuento: desc } : T.det };
+}
+function transporteBase(m) {
   const base = { precio: PRECIOS.precios[m.id], det: detalleDe(m), modo: null }, M = modosAuto(m);
   if (!M) return base;
   const modo = $("#c-transp").value || M.def;
@@ -932,7 +946,8 @@ function vista() {
     <div class="eyebrow" style="margin-top:12px">${esc(m.marca)} · ${esc(m.anio || "")}</div>
     <h2 style="margin-top:4px">${esc(m.modelo)} ${esc(m.version || "")}</h2>
     <p class="muted" style="margin:4px 0 0">${esc([m.tec === "BEV" ? "100% eléctrico" : m.tec === "PHEV" ? "Híbrido enchufable" : m.tec, m.tipo, m.autonomia ? m.autonomia + " km de autonomía" : "", T.modo === "roro" ? "viaja en barco RoRo" : T.modo === "cont" ? "viaja en contenedor" : ""].filter(Boolean).join(" · "))}</p>
-    <div class="muted" style="margin-top:12px">Precio puesto en Santa Cruz</div><div class="big">${usd(p)}</div>
+    ${T.desc ? `<div class="muted" style="margin-top:12px">Precio de lista ${usd(T.lista)} · descuento <b style="color:#a3261b">-${usd(T.desc)}</b></div>` : ""}
+    <div class="muted" style="margin-top:${T.desc ? 4 : 12}px">Precio puesto en Santa Cruz${T.desc ? " con descuento" : ""}</div><div class="big">${usd(p)}</div>
     <div class="plan"><div>Reserva 50%<b>${usd(a)}</b></div><div>Chasis 30%<b>${usd(b)}</b></div><div>Iquique 20%<b>${usd(c)}</b></div></div>`;
   vistaDetalle();
 }
@@ -952,6 +967,7 @@ $("#f-cot").onsubmit = (e) => { e.preventDefault(); const b = e.target.querySele
         vehiculo: veh, color: $("#c-color").value, precio: p, pagos: pagos(p),
         // Desglose para la cotización detallada (solo lo agregan asesores y administradores)
         ...(T.modo ? { transporte: T.modo === "roro" ? "RoRo" : "Contenedor" } : {}),
+        ...(T.desc ? { descuento: T.desc, precio_lista: T.lista } : {}),
         ...(T.det ? { detalle: T.det } : {})
       });
       const url = location.origin + location.pathname.replace(/acceso\.html$/, "") + "proforma.html?id=" + ref.id;

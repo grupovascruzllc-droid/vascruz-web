@@ -123,6 +123,8 @@ export function tablaDetalle(d, precio, pagos) {
       ${f.tributos.map((r, i) => fila(i + 1, r[0], r[1], r[2])).join("")}
       ${tot(f.roro ? "Subtotal tributos" : "Subtotal tributos y nacionalización", f.subTrib)}
     </tbody>
+    ${d.descuento > 0 ? `<tbody>${tot("Total antes del descuento", precio + d.descuento)}
+      <tr><td></td><td>Descuento especial al cliente</td><td class="et">Vascruz</td><td class="m">-${usd2(d.descuento)}</td></tr></tbody>` : ""}
     <tbody><tr class="gran"><td></td><td colspan="2">TOTAL VEHÍCULO PUESTO EN SANTA CRUZ (USD)</td><td class="m">${usd2(precio)}</td></tr></tbody>
   </table>
   <table class="det pagos">
