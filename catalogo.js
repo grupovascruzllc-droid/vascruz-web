@@ -1,6 +1,6 @@
 // Generado automáticamente desde el Excel de Vascruz con "Actualizar web". No editar a mano.
 window.VASCRUZ_CATALOGO = {
- "actualizado": "2026-12-08T20:18:32Z",
+ "actualizado": "2026-12-09T20:50:56Z",
  "modelos": [
   {
    "id": 1,
@@ -797,7 +797,7 @@ window.VASCRUZ_CATALOGO = {
    "cat": "Camión",
    "ga": 0,
    "ice": 0,
-   "cont": 0,
+   "cont": 2,
    "autonomia": 450,
    "colores": "Blanco o amarillo (otros colores a consultar)",
    "precio": null,
