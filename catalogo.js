@@ -1,6 +1,6 @@
 // Generado automáticamente desde el Excel de Vascruz con "Actualizar web". No editar a mano.
 window.VASCRUZ_CATALOGO = {
- "actualizado": "2026-12-09T21:49:05Z",
+ "actualizado": "2026-12-09T23:23:35Z",
  "modelos": [
   {
    "id": 1,
@@ -1093,6 +1093,118 @@ window.VASCRUZ_CATALOGO = {
     "carga": "Peso bruto 3,5 t · caja plana 3.380 × 1.850 × 400 mm",
     "destacado": "Cabina de 3 plazas · ABS · A/C manual · MP3 + Bluetooth · tanque 60 L"
    }
+  },
+  {
+   "id": 44,
+   "marca": "FOTON",
+   "modelo": "Ouhang Zhilan ER",
+   "version": "Furgón 9,6 m · 246 kWh · 4x2 · carga 15 t",
+   "anio": "2026",
+   "tec": "BEV",
+   "tipo": "Camión furgón",
+   "cat": "Camión",
+   "ga": 0,
+   "ice": 0,
+   "cont": 0,
+   "autonomia": 400,
+   "colores": "Azul grafito (otros colores a consultar)",
+   "precio": null,
+   "foto": "img/autos/44_FOTON_Ouhang_ER.jpg",
+   "ficha": {
+    "bateria": "246,67 kWh LFP (CATL Tianxing L)",
+    "bateria_destacado": "246 kWh",
+    "potencia": "Motor síncrono de imanes permanentes · 210 kW máx. · 1.100 N·m",
+    "potencia_destacado": "210 kW",
+    "traccion": "Trasera (4x2)",
+    "dimensiones": "Aprox. 11.990 × 2.550 × 3.990 mm (a confirmar)",
+    "distancia_ejes": "A confirmar",
+    "carga": "Carga rápida con doble pistola (20 a 90% en ~1 h) · autonomía 400 km",
+    "destacado": "Carga 15 t · caja furgón de 9,6 m (~63 m³) · batería lateral"
+   }
+  },
+  {
+   "id": 45,
+   "marca": "FOTON",
+   "modelo": "Miler EM 3.5T",
+   "version": "Furgón · 81,6 kWh · 4x2",
+   "anio": "2026",
+   "tec": "BEV",
+   "tipo": "Camión furgón",
+   "cat": "Camión",
+   "ga": 0,
+   "ice": 0,
+   "cont": 2,
+   "autonomia": 400,
+   "colores": "Blanco o amarillo (otros colores a consultar)",
+   "precio": null,
+   "foto": "img/autos/45_FOTON_Miler_EM_Furgon.jpg",
+   "ficha": {
+    "bateria": "81,59 kWh LFP",
+    "bateria_destacado": "81,6 kWh",
+    "potencia": "Motor síncrono de imanes permanentes · 45 kW nominal / 90 kW máx.",
+    "potencia_destacado": "90 kW",
+    "traccion": "Trasera (4x2)",
+    "dimensiones": "5.530 × 2.060 × 2.900 mm",
+    "distancia_ejes": "3.360 mm",
+    "carga": "Carga útil 3,5 t · autonomía 400 km",
+    "destacado": "Caja furgón 3,84 × 1,96 × 1,9 m · cabina 2 plazas · ABS · A/C · Bluetooth · control de crucero"
+   }
+  },
+  {
+   "id": 46,
+   "marca": "FOTON",
+   "modelo": "Miler EM 3.5T",
+   "version": "Frigorífico (equipo de frío -25 °C) · 81,6 kWh · 4x2",
+   "anio": "2026",
+   "tec": "BEV",
+   "tipo": "Camión frigorífico",
+   "cat": "Camión",
+   "ga": 0,
+   "ice": 0,
+   "cont": 2,
+   "autonomia": 400,
+   "colores": "Blanco o amarillo (otros colores a consultar)",
+   "precio": null,
+   "foto": "img/autos/46_FOTON_Miler_EM_Frigorifico.jpg",
+   "ficha": {
+    "bateria": "81,59 kWh LFP",
+    "bateria_destacado": "81,6 kWh",
+    "potencia": "Motor síncrono de imanes permanentes · 45 kW nominal / 90 kW máx.",
+    "potencia_destacado": "90 kW",
+    "traccion": "Trasera (4x2)",
+    "dimensiones": "5.530 × 2.060 × 2.900 mm",
+    "distancia_ejes": "3.360 mm",
+    "carga": "Carga útil 3,5 t · autonomía 400 km",
+    "destacado": "Caja frigorífica 3,84 m con equipo de frío -25 °C · cabina 2 plazas · ABS · A/C · Bluetooth"
+   }
+  },
+  {
+   "id": 47,
+   "marca": "FOTON",
+   "modelo": "Miler EM 3.5T",
+   "version": "Plataforma (caja de baranda baja) · 81,6 kWh · 4x2",
+   "anio": "2026",
+   "tec": "BEV",
+   "tipo": "Camión plataforma",
+   "cat": "Camión",
+   "ga": 0,
+   "ice": 0,
+   "cont": 2,
+   "autonomia": 400,
+   "colores": "Blanco o amarillo (otros colores a consultar)",
+   "precio": null,
+   "foto": "img/autos/47_FOTON_Miler_EM_Plataforma.jpg",
+   "ficha": {
+    "bateria": "81,59 kWh LFP",
+    "bateria_destacado": "81,6 kWh",
+    "potencia": "Motor síncrono de imanes permanentes · 45 kW nominal / 90 kW máx.",
+    "potencia_destacado": "90 kW",
+    "traccion": "Trasera (4x2)",
+    "dimensiones": "5.530 × 2.060 × 2.170 mm",
+    "distancia_ejes": "3.360 mm",
+    "carga": "Carga útil 3,5 t · autonomía 400 km",
+    "destacado": "Caja plataforma 3,84 × 1,96 m con baranda de 0,4 m · cabina 2 plazas · ABS · A/C · Bluetooth"
+   }
   }
  ],
  "fotos_origen": {
@@ -1134,6 +1246,10 @@ window.VASCRUZ_CATALOGO = {
   "37_BYD_T5.jpg": "fb6cbd67209a1bd08060d404e13b88b6ac909b99",
   "40_iCAUR_V23.jpg": "cc5a82e808bbba68947618027b7c165ef1a0482c",
   "42_Wuling_Yangguang.jpg": "1cf29109d68aea93b9e3bbb68d67eb2955222b56",
-  "43_FOTON_Miler.jpg": "7267144d96f7160c365a623b8834942742486745"
+  "43_FOTON_Miler.jpg": "7267144d96f7160c365a623b8834942742486745",
+  "44_FOTON_Ouhang_ER.jpg": "792ea036037c4a5c16af59e7b3ee33032ac79c77",
+  "45_FOTON_Miler_EM_Furgon.jpg": "e2884c8dac83b8eb460b990ed736f7a723f38a39",
+  "46_FOTON_Miler_EM_Frigorifico.jpg": "4d98e8bac6602c57d6846d7d849a9171dd980787",
+  "47_FOTON_Miler_EM_Plataforma.jpg": "2e31d75c24aeb63badf919da6cd985ab65b2eed5"
  }
 };
