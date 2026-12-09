@@ -157,7 +157,8 @@ button.foto:hover .thumb{filter:brightness(1.05);box-shadow:0 2px 10px rgba(0,0,
       <form class="card" id="f-cot" novalidate>
         <label for="c-auto">Vehículo</label><select id="c-auto" required></select>
         <label for="c-color">Color</label><select id="c-color"></select>
-        <div id="c-transp-box" hidden><label for="c-transp">Transporte desde China</label><select id="c-transp"></select>
+        <div id="c-transp-box" hidden><label for="c-transp">Transporte desde China <span class="pill">Solo administrador</span></label><select id="c-transp"></select>
+          <div id="c-cap-box" hidden><label for="c-cap">Camiones por contenedor 40 HC</label><input id="c-cap" type="number" min="1" max="6" value="2" style="max-width:120px"></div>
           <p class="muted" id="c-transp-nota" style="margin:4px 0 0;font-size:13px"></p></div>
         <label for="c-cliente">Nombre del cliente</label><input id="c-cliente" required>
         <div class="row2">
@@ -585,7 +586,7 @@ async function cotizador() {
     const lista = CAT.filter(m => PRECIOS.precios && PRECIOS.precios[m.id]);
     if (!lista.length) { $("#cot-prev").innerHTML = "<p class='muted'>Aún no hay precios cargados. El administrador debe usar \"Actualizar precios\".</p>"; }
     sel.innerHTML = lista.map(m => `<option value="${m.id}">${esc(nombreAuto(m))} — ${usd(PRECIOS.precios[m.id])}</option>`).join("");
-    sel.onchange = () => { colores(); pintarTransp(); vista(); }; $("#c-color").onchange = vista; $("#c-transp").onchange = vista;
+    sel.onchange = () => { colores(); pintarTransp(); vista(); }; $("#c-color").onchange = vista; $("#c-transp").onchange = cambioTransp; $("#c-cap").oninput = cambioTransp;
     colores(); pintarTransp(); vista();
   }
   misProformas();
@@ -595,12 +596,15 @@ async function cargarDetalle() {
   catch (_) { DETALLE = { desglose: {}, comisiones: {} }; }
 }
 function detalleDe(m) { return m && DETALLE && DETALLE.desglose ? DETALLE.desglose[m.id] : null; }
-// Camiones: el asesor elige si viaja en contenedor o en barco RoRo. Cada opción se calcula con las fórmulas del Excel;
-// la que el Excel tiene por defecto usa el precio de la Lista de Precios tal cual.
+// Camiones (solo el administrador): elegir si viaja en contenedor o en barco RoRo. Cada opción se calcula con las
+// fórmulas del Excel; la que el Excel tiene por defecto usa el precio de la Lista de Precios tal cual. Los asesores
+// ven siempre el transporte del Excel. Si el Excel dice que no entra en contenedor, el admin indica cuántos entran.
+function capAdmin() { const n = Math.round(Number($("#c-cap").value)); return n >= 1 && n <= 6 ? n : 2; }
 function modosAuto(m) {
   const d = detalleDe(m), P = ctParam();
-  if (!d || d.cat !== "Camión" || !P) return null;
-  return { d, def: d.roro ? "roro" : "cont", cont: detalleModo(d, "cont", P), roro: detalleModo(d, "roro", P) };
+  if (!ES_ADMIN || !d || d.cat !== "Camión" || !P) return null;
+  const cap = d.cont > 0 ? d.cont : capAdmin();
+  return { d, cap, def: d.roro ? "roro" : "cont", cont: detalleModo({ ...d, cont: cap }, "cont", P), roro: detalleModo(d, "roro", P) };
 }
 function transporte(m) {
   const base = { precio: PRECIOS.precios[m.id], det: detalleDe(m), modo: null }, M = modosAuto(m);
@@ -609,19 +613,22 @@ function transporte(m) {
   if (modo === M.def || !M[modo]) return { ...base, modo: M.def };
   return { precio: M[modo].precio, det: M[modo], modo };
 }
-function pintarTransp() {
-  const m = auto(), M = m && modosAuto(m), sel = $("#c-transp");
+function pintarTransp(mantener) {
+  const m = auto(), M = m && modosAuto(m), sel = $("#c-transp"), keep = mantener ? sel.value : "";
   $("#c-transp-box").hidden = !M;
   if (!M) { sel.innerHTML = ""; return; }
   const precio = (k) => k === M.def ? PRECIOS.precios[m.id] : M[k].precio;
   sel.innerHTML = [
-    M.cont ? `<option value="cont">En contenedor (${M.d.cont} por contenedor 40 HC) — ${usd(precio("cont"))}</option>` : "",
+    M.cont ? `<option value="cont">En contenedor (${M.cap} por contenedor 40 HC) — ${usd(precio("cont"))}</option>` : "",
     M.roro ? `<option value="roro">En barco RoRo (flete por m³) — ${usd(precio("roro"))}</option>` : "",
   ].join("");
-  sel.value = M.def; sel.disabled = !(M.cont && M.roro);
-  $("#c-transp-nota").textContent = !M.cont ? "Este camión solo puede viajar en RoRo (no entra en contenedor)."
-    : !M.roro ? "Este camión viaja en contenedor." : "Elija cómo viaja: el precio cambia según el transporte.";
+  if (!keep || ![...sel.options].some(o => o.value === keep)) sel.value = M.def; else sel.value = keep;
+  sel.disabled = !(M.cont && M.roro);
+  $("#c-cap-box").hidden = !(sel.value === "cont" && !(M.d.cont > 0));
+  $("#c-transp-nota").textContent = (M.d.roro ? "En el Excel viaja en RoRo" : "En el Excel viaja en contenedor") +
+    " (es lo que ven los asesores). " + (M.cont && M.roro ? "Usted puede cotizarlo de la otra forma: el precio cambia." : "");
 }
+function cambioTransp() { pintarTransp(true); vista(); }
 function vistaDetalle() {
   const m = auto(), box = $("#cot-det");
   if (box.hidden) return;
@@ -681,15 +688,17 @@ function ctOpciones(sel) {
   const lista = CAT.filter(m => ctDato(m.id));
   return `<option value="">— Elija un vehículo —</option>` + lista.map(m => `<option value="${m.id}" ${String(m.id) === String(sel) ? "selected" : ""}>${esc(nombreAuto(m))}</option>`).join("");
 }
+function ctCap(l) { const n = Math.round(Number(l.cap)); return n >= 1 && n <= 6 ? n : 2; }
+function ctEsRoro(id) { const d = id && ctDato(id); return !!(d && d.cat === "Camión" && !(d.cont > 0)); }
 function ctPintarLineas() {
   $("#ct-lineas").innerHTML = CT.lineas.map((l, i) => `<tr>
       <td><select data-i="${i}" data-k="id">${ctOpciones(l.id)}</select></td>
       <td class="num"><input data-i="${i}" data-k="cant" type="number" min="1" max="20" value="${esc(l.cant)}" style="width:80px;text-align:right"></td>
-      <td class="num ct-adm" ${ES_ADMIN ? "" : "hidden"}><input data-i="${i}" data-k="fob" type="number" min="0" step="10" placeholder="${l.id && ctDato(l.id) ? ctDato(l.id).fob : ""}" value="${esc(l.fob)}" style="width:120px;text-align:right;background:#fff8dc"></td>
+      <td class="num ct-adm" ${ES_ADMIN ? "" : "hidden"}><input data-i="${i}" data-k="fob" type="number" min="0" step="10" placeholder="${l.id && ctDato(l.id) ? ctDato(l.id).fob : ""}" value="${esc(l.fob)}" style="width:120px;text-align:right;background:#fff8dc">${ES_ADMIN && ctEsRoro(l.id) ? `<div class="muted" style="font-size:12px;margin-top:4px;white-space:nowrap">En Excel va en RoRo · entran <input data-i="${i}" data-k="cap" type="number" min="1" max="6" value="${esc(l.cap || 2)}" style="width:56px;text-align:right;background:#fff8dc"> por contenedor</div>` : ""}</td>
       <td>${CT.lineas.length > 1 ? `<button class="btn btn-line btn-sm" type="button" data-quitar="${i}">Quitar</button>` : ""}</td></tr>`).join("");
   $("#ct-lineas").querySelectorAll("[data-k]").forEach(el => el.oninput = el.onchange = () => {
     const l = CT.lineas[+el.dataset.i]; l[el.dataset.k] = el.value;
-    if (el.dataset.k === "id") { l.fob = ""; ctPintarLineas(); }
+    if (el.dataset.k === "id") { l.fob = ""; l.cap = ""; ctPintarLineas(); }
     ctCalcular();
   });
   $("#ct-lineas").querySelectorAll("[data-quitar]").forEach(b => b.onclick = () => { CT.lineas.splice(+b.dataset.quitar, 1); ctPintarLineas(); ctCalcular(); });
@@ -728,8 +737,10 @@ function ctCalculo() {
     const d = ctDato(l.id), m = catById[l.id], nom = m ? nombreAuto(m) : "";
     if (d.cat !== "Camión") continue;
     hayCamion = true;
-    if (!(d.cont > 0)) avisos.push(nom + ": no entra en contenedor, viene en RoRo. Cotícelo por unidad en la pestaña Cotizador.");
-    else ocupa += Number(l.cant) / d.cont;
+    // El Excel dice RoRo (no entra): los asesores no pueden ponerlo; el administrador sí, indicando cuántos entran.
+    const cap = d.cont > 0 ? d.cont : ES_ADMIN ? ctCap(l) : 0;
+    if (!(cap > 0)) avisos.push(nom + ": no entra en contenedor, viene en RoRo. Cotícelo por unidad en la pestaña Cotizador.");
+    else ocupa += Number(l.cant) / cap;
     if (d.gaR === null || d.iceR === null) avisos.push(nom + ": falta su arancel o ICE en el Excel.");
   }
   if (hayCamion && ocupa > 1.000001) avisos.push("No entran todos en un contenedor (ocupan el " + Math.round(ocupa * 100) + "%).");
