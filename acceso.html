@@ -157,6 +157,8 @@ button.foto:hover .thumb{filter:brightness(1.05);box-shadow:0 2px 10px rgba(0,0,
       <form class="card" id="f-cot" novalidate>
         <label for="c-auto">Vehículo</label><select id="c-auto" required></select>
         <label for="c-color">Color</label><select id="c-color"></select>
+        <div id="c-transp-box" hidden><label for="c-transp">Transporte desde China</label><select id="c-transp"></select>
+          <p class="muted" id="c-transp-nota" style="margin:4px 0 0;font-size:13px"></p></div>
         <label for="c-cliente">Nombre del cliente</label><input id="c-cliente" required>
         <div class="row2">
           <div><label for="c-doc">CI o NIT del cliente <span class="muted">(opcional)</span></label><input id="c-doc"></div>
@@ -397,7 +399,7 @@ import {
   serverTimestamp, usd, esc, nombreAuto, errorEs, crearCuenta, telWa,
   updatePassword, EmailAuthProvider, reauthenticateWithCredential, usuarioAEmail, esUsuarioCelular, usuarioVisible, claveSeisNumeros
 } from "./fb.js?v=5";
-import { tablaDetalle, CSS_DETALLE, usd2 } from "./detalle.js?v=6";
+import { tablaDetalle, CSS_DETALLE, usd2, detalleModo } from "./detalle.js?v=7";
 import { iniciarPedidos, CSS_PEDIDOS } from "./pedidos.js?v=4";
 import { iniciarEEUU } from "./eeuu.js?v=5";
 document.head.insertAdjacentHTML("beforeend", `<style>${CSS_DETALLE}${CSS_PEDIDOS}</style>`);
@@ -583,8 +585,8 @@ async function cotizador() {
     const lista = CAT.filter(m => PRECIOS.precios && PRECIOS.precios[m.id]);
     if (!lista.length) { $("#cot-prev").innerHTML = "<p class='muted'>Aún no hay precios cargados. El administrador debe usar \"Actualizar precios\".</p>"; }
     sel.innerHTML = lista.map(m => `<option value="${m.id}">${esc(nombreAuto(m))} — ${usd(PRECIOS.precios[m.id])}</option>`).join("");
-    sel.onchange = () => { colores(); vista(); }; $("#c-color").onchange = vista;
-    colores(); vista();
+    sel.onchange = () => { colores(); pintarTransp(); vista(); }; $("#c-color").onchange = vista; $("#c-transp").onchange = vista;
+    colores(); pintarTransp(); vista();
   }
   misProformas();
 }
@@ -593,13 +595,41 @@ async function cargarDetalle() {
   catch (_) { DETALLE = { desglose: {}, comisiones: {} }; }
 }
 function detalleDe(m) { return m && DETALLE && DETALLE.desglose ? DETALLE.desglose[m.id] : null; }
+// Camiones: el asesor elige si viaja en contenedor o en barco RoRo. Cada opción se calcula con las fórmulas del Excel;
+// la que el Excel tiene por defecto usa el precio de la Lista de Precios tal cual.
+function modosAuto(m) {
+  const d = detalleDe(m), P = ctParam();
+  if (!d || d.cat !== "Camión" || !P) return null;
+  return { d, def: d.roro ? "roro" : "cont", cont: detalleModo(d, "cont", P), roro: detalleModo(d, "roro", P) };
+}
+function transporte(m) {
+  const base = { precio: PRECIOS.precios[m.id], det: detalleDe(m), modo: null }, M = modosAuto(m);
+  if (!M) return base;
+  const modo = $("#c-transp").value || M.def;
+  if (modo === M.def || !M[modo]) return { ...base, modo: M.def };
+  return { precio: M[modo].precio, det: M[modo], modo };
+}
+function pintarTransp() {
+  const m = auto(), M = m && modosAuto(m), sel = $("#c-transp");
+  $("#c-transp-box").hidden = !M;
+  if (!M) { sel.innerHTML = ""; return; }
+  const precio = (k) => k === M.def ? PRECIOS.precios[m.id] : M[k].precio;
+  sel.innerHTML = [
+    M.cont ? `<option value="cont">En contenedor (${M.d.cont} por contenedor 40 HC) — ${usd(precio("cont"))}</option>` : "",
+    M.roro ? `<option value="roro">En barco RoRo (flete por m³) — ${usd(precio("roro"))}</option>` : "",
+  ].join("");
+  sel.value = M.def; sel.disabled = !(M.cont && M.roro);
+  $("#c-transp-nota").textContent = !M.cont ? "Este camión solo puede viajar en RoRo (no entra en contenedor)."
+    : !M.roro ? "Este camión viaja en contenedor." : "Elija cómo viaja: el precio cambia según el transporte.";
+}
 function vistaDetalle() {
-  const m = auto(), d = detalleDe(m), box = $("#cot-det");
+  const m = auto(), box = $("#cot-det");
   if (box.hidden) return;
+  const T = transporte(m), d = T.det;
   if (!d) { box.innerHTML = `<p class="muted" style="margin:0">Este vehículo aún no tiene el desglose cargado. El administrador debe actualizar los precios desde el Excel.</p>`; return; }
-  const p = PRECIOS.precios[m.id];
+  const p = T.precio;
   box.innerHTML = `<div class="secthead" style="margin-bottom:0"><div><div class="eyebrow">Cotización detallada · uso del asesor</div>
-    <h2 style="margin-top:4px">${esc(nombreAuto(m))}</h2></div><span class="muted">${d.roro ? "Viene en RoRo (no entra en contenedor)" : d.cont ? d.cont + " vehículos por contenedor" : ""}</span></div>
+    <h2 style="margin-top:4px">${esc(nombreAuto(m))}</h2></div><span class="muted">${d.roro ? "Viaja en barco RoRo" : d.cont ? "Viaja en contenedor · " + d.cont + " vehículos por contenedor" : ""}</span></div>
     ${tablaDetalle(d, p, pagos(p))}
     <p class="muted" style="margin:12px 0 0">Para enviársela al cliente: complete sus datos arriba, pulse "Generar proforma" y luego "Cotización detallada".</p>`;
 }
@@ -886,11 +916,11 @@ function colores() {
 }
 function pagos(p) { const a = Math.round(p * .5), b = Math.round(p * .3); return [a, b, Math.round(p) - a - b]; }
 function vista() {
-  const m = auto(); if (!m) return; const p = PRECIOS.precios[m.id]; const [a, b, c] = pagos(p);
+  const m = auto(); if (!m) return; const T = transporte(m), p = T.precio; const [a, b, c] = pagos(p);
   $("#cot-prev").innerHTML = `${m.foto ? `<img src="${esc(m.foto)}" alt="">` : ""}
     <div class="eyebrow" style="margin-top:12px">${esc(m.marca)} · ${esc(m.anio || "")}</div>
     <h2 style="margin-top:4px">${esc(m.modelo)} ${esc(m.version || "")}</h2>
-    <p class="muted" style="margin:4px 0 0">${esc([m.tec === "BEV" ? "100% eléctrico" : m.tec === "PHEV" ? "Híbrido enchufable" : m.tec, m.tipo, m.autonomia ? m.autonomia + " km de autonomía" : ""].filter(Boolean).join(" · "))}</p>
+    <p class="muted" style="margin:4px 0 0">${esc([m.tec === "BEV" ? "100% eléctrico" : m.tec === "PHEV" ? "Híbrido enchufable" : m.tec, m.tipo, m.autonomia ? m.autonomia + " km de autonomía" : "", T.modo === "roro" ? "viaja en barco RoRo" : T.modo === "cont" ? "viaja en contenedor" : ""].filter(Boolean).join(" · "))}</p>
     <div class="muted" style="margin-top:12px">Precio puesto en Santa Cruz</div><div class="big">${usd(p)}</div>
     <div class="plan"><div>Reserva 50%<b>${usd(a)}</b></div><div>Chasis 30%<b>${usd(b)}</b></div><div>Iquique 20%<b>${usd(c)}</b></div></div>`;
   vistaDetalle();
@@ -901,7 +931,7 @@ $("#f-cot").onsubmit = (e) => { e.preventDefault(); const b = e.target.querySele
   busy(b, async () => {
     try {
       msg(mm, "", "");
-      const p = PRECIOS.precios[m.id]; const hoy = new Date();
+      const T = transporte(m), p = T.precio; const hoy = new Date();
       const numero = "VC-" + hoy.toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
       const veh = { id: m.id, marca: m.marca, modelo: m.modelo, version: m.version || "", anio: m.anio || "", tec: m.tec || "", tipo: m.tipo || "", autonomia: m.autonomia || null, foto: m.foto || "", ficha: m.ficha || {} };
       const ref = await addDoc(collection(db, "proformas"), {
@@ -910,7 +940,8 @@ $("#f-cot").onsubmit = (e) => { e.preventDefault(); const b = e.target.querySele
         cliente_nombre: cliente, cliente_doc: $("#c-doc").value.trim(), cliente_tel: $("#c-tel").value.trim(), nota: $("#c-nota").value.trim(),
         vehiculo: veh, color: $("#c-color").value, precio: p, pagos: pagos(p),
         // Desglose para la cotización detallada (solo lo agregan asesores y administradores)
-        ...(detalleDe(m) ? { detalle: detalleDe(m) } : {})
+        ...(T.modo ? { transporte: T.modo === "roro" ? "RoRo" : "Contenedor" } : {}),
+        ...(T.det ? { detalle: T.det } : {})
       });
       const url = location.origin + location.pathname.replace(/acceso\.html$/, "") + "proforma.html?id=" + ref.id;
       alCRM({ tipo: "proforma", ref: ref.id, numero, cliente_nombre: cliente, cliente_tel: $("#c-tel").value.trim(), vehiculo: nombreAuto(m), precio: p, enlace: url });
@@ -936,7 +967,7 @@ $("#f-cot").onsubmit = (e) => { e.preventDefault(); const b = e.target.querySele
       if ($("#copiar-det")) $("#copiar-det").onclick = () => navigator.clipboard.writeText(urlDet).then(() => $("#copiar-det").textContent = "Enlace copiado ✓");
       $("#copiar").onclick = () => navigator.clipboard.writeText(url).then(() => $("#copiar").textContent = "Enlace copiado ✓");
       $("#cot-listo").scrollIntoView({ behavior: "smooth", block: "center" });
-      e.target.reset(); colores(); vista(); misProformas();
+      e.target.reset(); colores(); pintarTransp(); vista(); misProformas();
     } catch (err) { msg(mm, errorEs(err), "err"); }
   });
 };

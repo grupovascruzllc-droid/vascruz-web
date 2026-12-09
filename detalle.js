@@ -4,6 +4,33 @@
 const e = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const usd2 = (n) => "USD " + Number(n || 0).toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+// Transporte elegible para camiones: "cont" (contenedor) o "roro". Recalcula el desglose y el precio con las mismas
+// fórmulas de la hoja "Cálculo de Costos" del Excel (P = parámetros de la web; P.roro = costos de la hoja "Cotizador RoRo").
+// Devuelve null si ese transporte no es posible (no entra en contenedor, o faltan los m³ o los costos RoRo).
+export function detalleModo(d, modo, P) {
+  if (!d || !P) return null;
+  const R = P.roro, roro = modo === "roro";
+  if (roro ? !(R && d.m3 > 0) : !(d.cont > 0)) return null;
+  const num = (x) => Number(x) || 0, r2 = (x) => Math.round(x * 100) / 100;
+  const fob = num(d.fob), seguro = num(d.seguro), gestion = num(d.gestion), tec = d.tec;
+  const flete = roro ? d.m3 * R.tarifaM3 : P.fleteCont / d.cont;
+  const cig = roro ? R.cig : P.cig;
+  const agente = roro ? 0 : P.agente, puerto = roro ? 0 : P.puerto, almIqq = roro ? 0 : P.almIqq;
+  const descons = roro ? R.tramite : P.tramite / d.cont;
+  const ibmetro = tec === "PHEV" ? P.ibmetro : 0;
+  const pagoExt = roro ? 0 : (fob + flete + seguro + agente + puerto + almIqq + descons + ibmetro + cig + gestion) * P.pagoExt;
+  const despachante = roro ? R.otros : P.despachante, almAduana = roro ? 0 : P.almAduana;
+  const base = fob + (flete + cig) * P.pctTransp + seguro;
+  const gaR = typeof d.gaR === "number" ? d.gaR : tec === "PHEV" ? P.gaPHEV : tec === "Gasolina" ? P.gaGas : P.gaBEV;
+  const iceR = typeof d.iceR === "number" ? d.iceR : tec === "PHEV" ? P.icePHEV : tec === "Gasolina" ? P.iceGas : P.iceBEV;
+  const ga = base * gaR, ice = (base + ga) * iceR, iva = (base + ga + ice) * P.iva, tributos = ga + ice + iva;
+  const costo = fob + flete + seguro + tributos + agente + puerto + almIqq + descons + ibmetro + pagoExt + cig + despachante + almAduana;
+  const red = P.redondeo || 10;
+  const precio = Math.ceil(Math.round((costo + gestion) / red * 1e6) / 1e6) * red;
+  return { ...d, roro, modo: roro ? "roro" : "cont", flete: r2(flete), cig, agente, puerto, almIqq, descons: r2(descons), ibmetro,
+    pagoExt: r2(pagoExt), despachante, almAduana, base: r2(base), gaR, iceR, ga: r2(ga), ice: r2(ice), iva: r2(iva), tributos: r2(tributos), precio };
+}
+
 export function filasDetalle(d) {
   const phev = d.tec === "PHEV";
   const pct = (x) => String(Math.round(x * 10000) / 100).replace(".", ",") + "%";
