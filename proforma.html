@@ -123,7 +123,7 @@ try {
   const fmt = (d) => d.toLocaleDateString("es-BO", { day: "2-digit", month: "long", year: "numeric" });
   const tec = v.tec === "BEV" ? "100% eléctrico" : v.tec === "PHEV" ? "Híbrido enchufable" : v.tec;
   const gas = v.tec === "Gasolina";
-  const filas = [["Tecnología", tec], ["Carrocería", v.tipo], ["Autonomía", v.autonomia ? v.autonomia + " km" : (f.carga || "")], [gas ? "Motor" : "Batería", f.bateria], ["Potencia", f.potencia],
+  const filas = [["Tecnología", tec], ["Carrocería", v.tipo], ["Capacidad de carga", (() => { const x = /cami[oó]n/i.test(v.tipo || "") && /carga(?: útil)?(?: aprox\.)? (\d+(?:,\d+)?) ?t\b/i.exec([f.destacado, v.version, f.carga].join(" · ")); return x ? x[1] + " toneladas" : ""; })()], ["Autonomía", v.autonomia ? v.autonomia + " km" : (f.carga || "")], [gas ? "Motor" : "Batería", f.bateria], ["Potencia", f.potencia],
     ["Tracción", f.traccion], ["Dimensiones (L × A × H)", f.dimensiones], ["Color", p.color]].filter(r => r[1]);
   const pg = p.pagos || [];
   document.title = `Proforma ${p.numero} — ${nombreAuto(v)} | Vascruz`;

@@ -660,7 +660,7 @@ let COT_GRUPOS = {};
 // Capacidad de carga del camión (de la ficha: "Carga útil 3,5 t" / "carga 15 t"); "" si la ficha no la trae.
 function cargaDe(m) {
   if (m.cat !== "Camión") return "";
-  const x = /carga(?: útil)? (\d+(?:,\d+)?) ?t\b/i.exec([m.ficha && m.ficha.destacado, m.version, m.ficha && m.ficha.carga].join(" · "));
+  const x = /carga(?: útil)?(?: aprox\.)? (\d+(?:,\d+)?) ?t\b/i.exec([m.ficha && m.ficha.destacado, m.version, m.ficha && m.ficha.carga].join(" · "));
   return x ? x[1] + " t" : "";
 }
 function grupoDe(m) { return m.cat === "Camión" ? [m.marca, m.modelo, m.tipo].join("|") : null; }
@@ -1007,7 +1007,7 @@ function vista() {
   $("#cot-prev").innerHTML = `${m.foto ? `<img src="${esc(m.foto)}" alt="">` : ""}
     <div class="eyebrow" style="margin-top:12px">${esc(m.marca)} · ${esc(m.anio || "")}</div>
     <h2 style="margin-top:4px">${esc(m.modelo)} ${esc(m.version || "")}</h2>
-    <p class="muted" style="margin:4px 0 0">${esc([m.tec === "BEV" ? "100% eléctrico" : m.tec === "PHEV" ? "Híbrido enchufable" : m.tec, m.tipo, m.autonomia ? m.autonomia + " km de autonomía" : "", T.modo === "roro" ? "viaja en barco RoRo" : T.modo === "cont" ? "viaja en contenedor" : ""].filter(Boolean).join(" · "))}</p>
+    <p class="muted" style="margin:4px 0 0">${esc([m.tec === "BEV" ? "100% eléctrico" : m.tec === "PHEV" ? "Híbrido enchufable" : m.tec, m.tipo, cargaDe(m) ? "carga " + cargaDe(m) : "", m.autonomia ? m.autonomia + " km de autonomía" : "", T.modo === "roro" ? "viaja en barco RoRo" : T.modo === "cont" ? "viaja en contenedor" : ""].filter(Boolean).join(" · "))}</p>
     ${T.desc ? `<div class="muted" style="margin-top:12px">Precio de lista ${usd(T.lista)} · descuento <b style="color:#a3261b">-${usd(T.desc)}</b></div>` : ""}
     <div class="muted" style="margin-top:${T.desc ? 4 : 12}px">Precio puesto en Santa Cruz${T.desc ? " con descuento" : ""}</div><div class="big">${usd(p)}</div>
     <div class="plan"><div>Reserva 50%<b>${usd(a)}</b></div><div>Chasis 30%<b>${usd(b)}</b></div><div>Iquique 20%<b>${usd(c)}</b></div></div>`;
