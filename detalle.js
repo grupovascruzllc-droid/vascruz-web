@@ -40,6 +40,8 @@ export function filasDetalle(d) {
   const pct = (x) => String(Math.round(x * 10000) / 100).replace(".", ",") + "%";
   // Camión en RoRo: mismos montos que la hoja "Cotizador RoRo" del Excel (flete por m³, sin gastos de contenedor).
   if (d.roro) return filasRoro(d, pct);
+  // Camión bajado en Iquique (no directo): sus líneas se llaman distinto aunque el precio venga directo del Excel.
+  const camion = d.camion ?? (d.cat === "Camión" && !d.directo);
   const gastos = [
     ["Compra del vehículo en China (precio FOB)", "Origen China", d.fob],
     ["Agente de carga China / inspección", "Origen China", d.agente],
@@ -47,9 +49,9 @@ export function filasDetalle(d) {
     ["Seguro internacional", "Embarque", d.seguro],
     ["Gasto puerto MSC Iquique", "Iquique", d.puerto],
     ["Almacenaje y manipuleo Iquique", "Iquique", d.almIqq],
-    ...(d.directo ? [] : [[d.camion ? "Grúa, manipuleo y factura de reexpedición en Iquique" : "Desconsolidado y factura de reexpedición", "Iquique", d.descons]]),
+    ...(d.directo ? [] : [[camion ? "Grúa, manipuleo y factura de reexpedición en Iquique" : "Desconsolidado y factura de reexpedición", "Iquique", d.descons]]),
     ...(phev && d.ibmetro ? [["IBMETRO y autorización previa (híbridos)", "Bolivia", d.ibmetro]] : []),
-    [d.directo ? "Transporte del contenedor cerrado Iquique → Santa Cruz" : d.camion ? "Transporte del camión Iquique → Santa Cruz" : "Transporte Iquique → Santa Cruz (cigüeña)", "Traslado", d.cig],
+    [d.directo ? "Transporte del contenedor cerrado Iquique → Santa Cruz" : camion ? "Transporte del camión Iquique → Santa Cruz" : "Transporte Iquique → Santa Cruz (cigüeña)", "Traslado", d.cig],
     ["Gestión y servicio de importación", "Vascruz", d.gestion],
   ];
   const lineasTrib = lineasTributos(d, pct);
