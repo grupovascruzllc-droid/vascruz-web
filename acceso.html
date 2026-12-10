@@ -159,6 +159,7 @@ button.foto:hover .thumb{filter:brightness(1.05);box-shadow:0 2px 10px rgba(0,0,
         <input id="c-buscar" type="search" autocomplete="off" placeholder="Escriba marca, modelo o tipo · ej.: Miler, BYD, frigorífico">
         <div class="muted" id="c-buscar-n" style="font-size:12.5px;margin:4px 0 0"></div>
         <label for="c-auto">Vehículo</label><select id="c-auto" required></select>
+        <div id="c-ver-box" hidden><label for="c-ver">Versión (batería y autonomía)</label><select id="c-ver"></select></div>
         <label for="c-color">Color</label><select id="c-color"></select>
         <div id="c-transp-box" hidden><label for="c-transp">Transporte desde China <span class="pill">Solo administrador</span></label><select id="c-transp"></select>
           <div id="c-cap-box" hidden><label for="c-cap">Camiones por contenedor 40 HC</label><input id="c-cap" type="number" min="1" max="6" value="2" style="max-width:120px"></div>
@@ -592,9 +593,10 @@ async function cotizador() {
     const lista = CAT.filter(m => PRECIOS.precios && PRECIOS.precios[m.id]);
     if (!lista.length) { $("#cot-prev").innerHTML = "<p class='muted'>Aún no hay precios cargados. El administrador debe usar \"Actualizar precios\".</p>"; }
     COT_LISTA = lista;
-    sel.innerHTML = lista.map(m => `<option value="${m.id}">${esc(nombreAuto(m))} — ${usd(PRECIOS.precios[m.id])}</option>`).join("");
-    $("#c-buscar").oninput = () => { buscarAuto(); colores(); pintarTransp(); vista(); };
-    sel.onchange = () => { colores(); pintarTransp(); vista(); }; $("#c-color").onchange = vista; $("#c-transp").onchange = cambioTransp; $("#c-cap").oninput = cambioTransp; $("#c-desc").oninput = vista;
+    sel.innerHTML = opcionesAuto(lista); pintarVersiones();
+    $("#c-buscar").oninput = () => { buscarAuto(); pintarVersiones(); colores(); pintarTransp(); vista(); };
+    sel.onchange = () => { pintarVersiones(); colores(); pintarTransp(); vista(); };
+    $("#c-ver").onchange = () => { colores(); pintarTransp(); vista(); }; $("#c-color").onchange = vista; $("#c-transp").onchange = cambioTransp; $("#c-cap").oninput = cambioTransp; $("#c-desc").oninput = vista;
     colores(); pintarTransp(); vista();
   }
   misProformas();
@@ -652,14 +654,43 @@ function cambioTransp() { pintarTransp(true); vista(); }
 // sin importar mayúsculas ni tildes. Cada palabra debe aparecer (ej.: "byd frigo").
 let COT_LISTA = [];
 const sinTildes = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// Camiones con varias versiones de batería/autonomía (misma marca, modelo y carrocería): salen una sola vez en la
+// lista ("· 2 versiones — desde USD …") y debajo se elige la versión. Los demás vehículos salen uno por uno.
+let COT_GRUPOS = {};
+function grupoDe(m) { return m.cat === "Camión" ? [m.marca, m.modelo, m.tipo].join("|") : null; }
+function opcionesAuto(lista) {
+  COT_GRUPOS = {};
+  for (const m of lista) { const g = grupoDe(m); if (g) (COT_GRUPOS[g] = COT_GRUPOS[g] || []).push(m); }
+  const hecho = new Set();
+  return lista.map(m => {
+    const g = grupoDe(m), vs = g ? COT_GRUPOS[g] : null;
+    if (!vs || vs.length < 2) return `<option value="${m.id}">${esc(nombreAuto(m))} — ${usd(PRECIOS.precios[m.id])}</option>`;
+    if (hecho.has(g)) return "";
+    hecho.add(g);
+    const desde = Math.min(...vs.map(v => PRECIOS.precios[v.id]));
+    return `<option value="g:${esc(g)}">${esc([m.marca, m.modelo].join(" "))} · ${esc(m.tipo || "")} · ${vs.length} versiones — desde ${usd(desde)}</option>`;
+  }).join("");
+}
+function versionTxt(m) {
+  const f = m.ficha || {}, bat = f.bateria_destacado || "";
+  const tec = m.tec === "PHEV" ? "Híbrido enchufable" : m.tec === "BEV" ? "Eléctrico" : "";
+  const partes = [m.autonomia ? m.autonomia + " km de autonomía" : "", bat ? "batería " + bat : "", tec].filter(Boolean);
+  return (partes.length ? partes.join(" · ") : (m.version || "")) + " — " + usd(PRECIOS.precios[m.id]);
+}
+function pintarVersiones() {
+  const v = $("#c-auto").value, vs = v && v.startsWith("g:") ? COT_GRUPOS[v.slice(2)] : null, sel = $("#c-ver"), antes = sel.value;
+  $("#c-ver-box").hidden = !vs;
+  sel.innerHTML = vs ? vs.map(m => `<option value="${m.id}">${esc(versionTxt(m))}</option>`).join("") : "";
+  if (vs && vs.some(m => String(m.id) === antes)) sel.value = antes;
+}
 function buscarAuto() {
   const sel = $("#c-auto"), antes = sel.value;
   const q = sinTildes($("#c-buscar").value).split(/\s+/).filter(Boolean);
   const f = COT_LISTA.filter(m => { const txt = sinTildes([nombreAuto(m), m.tipo, m.tec === "BEV" ? "electrico" : m.tec === "PHEV" ? "hibrido enchufable" : m.tec].join(" "));
     return q.every(w => txt.includes(w)); });
-  sel.innerHTML = f.length ? f.map(m => `<option value="${m.id}">${esc(nombreAuto(m))} — ${usd(PRECIOS.precios[m.id])}</option>`).join("")
+  sel.innerHTML = f.length ? opcionesAuto(f)
     : `<option value="">Ningún vehículo coincide con la búsqueda</option>`;
-  if (f.some(m => String(m.id) === antes)) sel.value = antes;
+  if ([...sel.options].some(o => o.value === antes)) sel.value = antes;
   $("#c-buscar-n").textContent = !q.length ? "" : f.length ? f.length + (f.length === 1 ? " vehículo encontrado" : " vehículos encontrados") : "Sin resultados: pruebe con otra palabra.";
 }
 function vistaDetalle() {
@@ -953,7 +984,7 @@ async function misComisiones() {
     </tbody></table></div>`).join("");
 }
 
-function auto() { return catById[$("#c-auto").value]; }
+function auto() { const v = $("#c-auto").value; return v && v.startsWith("g:") ? catById[$("#c-ver").value] : catById[v]; }
 function colores() {
   const m = auto(); const cs = m && m.colores && !/consultar/i.test(m.colores) ? m.colores.split("·").map(s => s.trim()).filter(Boolean) : [];
   $("#c-color").innerHTML = (cs.length ? cs : ["A elegir (según disponibilidad)"]).map(c => `<option>${esc(c)}</option>`).join("");
@@ -1013,7 +1044,7 @@ $("#f-cot").onsubmit = (e) => { e.preventDefault(); const b = e.target.querySele
       if ($("#copiar-det")) $("#copiar-det").onclick = () => navigator.clipboard.writeText(urlDet).then(() => $("#copiar-det").textContent = "Enlace copiado ✓");
       $("#copiar").onclick = () => navigator.clipboard.writeText(url).then(() => $("#copiar").textContent = "Enlace copiado ✓");
       $("#cot-listo").scrollIntoView({ behavior: "smooth", block: "center" });
-      e.target.reset(); buscarAuto(); colores(); pintarTransp(); vista(); misProformas();
+      e.target.reset(); buscarAuto(); pintarVersiones(); colores(); pintarTransp(); vista(); misProformas();
     } catch (err) { msg(mm, errorEs(err), "err"); }
   });
 };
@@ -1279,7 +1310,7 @@ $("#xls").onchange = async (e) => {
         ks.forEach(id => { if (r.precios[id]) { nuevos[id] = r.precios[id]; if (r.precios[id] !== pr[id]) cambia = true; } else cambia = true; });
         if (cambia) { await updateDoc(doc(db, "catalogos", d.id), { precios: nuevos }); nCat++; }
       }
-      PRECIOS = null; FOB = null; DETALLE = null; $("#c-auto").innerHTML = ""; $("#c-buscar").value = ""; $("#c-buscar-n").textContent = "";
+      PRECIOS = null; FOB = null; DETALLE = null; $("#c-auto").innerHTML = ""; $("#c-buscar").value = ""; $("#c-ver").innerHTML = ""; $("#c-ver-box").hidden = true; $("#c-buscar-n").textContent = "";
       out.innerHTML = `<div class="msg ok">✅ Precios guardados. El cotizador de los asesores, la lista FOB de los socios y las comisiones ya tienen los precios nuevos${nCat ? " · " + nCat + " catálogos enviados actualizados" : ""}.</div>`;
       e.target.value = "";
     });
