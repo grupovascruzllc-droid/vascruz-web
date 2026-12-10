@@ -1,6 +1,6 @@
 // Generado automáticamente desde el Excel de Vascruz con "Actualizar web". No editar a mano.
 window.VASCRUZ_CATALOGO = {
- "actualizado": "2026-12-10T21:40:32Z",
+ "actualizado": "2026-12-10T22:15:09Z",
  "modelos": [
   {
    "id": 1,
@@ -1165,7 +1165,7 @@ window.VASCRUZ_CATALOGO = {
    "autonomia": 400,
    "colores": "Blanco o amarillo (otros colores a consultar)",
    "precio": null,
-   "foto": "img/autos/46_FOTON_Miler_EM_Frigorifico.jpg",
+   "foto": "img/autos/45_FOTON_Miler_EM_Furgon.jpg",
    "ficha": {
     "bateria": "81,59 kWh LFP",
     "bateria_destacado": "81,6 kWh",
@@ -1333,7 +1333,7 @@ window.VASCRUZ_CATALOGO = {
    "autonomia": 280,
    "colores": "Blanco o amarillo (otros colores a consultar)",
    "precio": null,
-   "foto": "img/autos/46_FOTON_Miler_EM_Frigorifico.jpg",
+   "foto": "img/autos/45_FOTON_Miler_EM_Furgon.jpg",
    "ficha": {
     "bateria": "59,4 kWh LFP",
     "bateria_destacado": "59,4 kWh",
