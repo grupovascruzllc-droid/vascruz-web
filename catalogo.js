@@ -1,6 +1,6 @@
 // Generado automáticamente desde el Excel de Vascruz con "Actualizar web". No editar a mano.
 window.VASCRUZ_CATALOGO = {
- "actualizado": "2026-12-10T21:34:23Z",
+ "actualizado": "2026-12-10T21:40:32Z",
  "modelos": [
   {
    "id": 1,
@@ -923,7 +923,7 @@ window.VASCRUZ_CATALOGO = {
     "dimensiones": "5.960 × 2.050 × ~3.300 mm (alto con caja estimado; chasis 2.465 mm)",
     "distancia_ejes": "3.360 mm",
     "carga": "Carga rápida DC 2C · CLTC 150 km eléctrico / 1.100 km combinados",
-    "destacado": "Caja frigorífica · peso bruto 4.495 kg · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
+    "destacado": "Carga útil aprox. 1,8 t (peso bruto 4.495 kg − vacío 2.650 kg) · caja frigorífica · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
    }
   },
   {
@@ -951,7 +951,7 @@ window.VASCRUZ_CATALOGO = {
     "dimensiones": "5.960 × 2.050 × ~3.300 mm (alto con caja estimado; chasis 2.465 mm)",
     "distancia_ejes": "3.360 mm",
     "carga": "CLTC 300 km",
-    "destacado": "Caja frigorífica · peso bruto 4.495 kg · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
+    "destacado": "Carga útil aprox. 1,8 t (peso bruto 4.495 kg − vacío 2.650 kg) · caja frigorífica · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
    }
   },
   {
@@ -979,7 +979,7 @@ window.VASCRUZ_CATALOGO = {
     "dimensiones": "5.960 × 2.050 × ~3.300 mm (alto con caja estimado; chasis 2.465 mm)",
     "distancia_ejes": "3.360 mm",
     "carga": "CLTC 400 km",
-    "destacado": "Caja frigorífica · peso bruto 4.495 kg · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
+    "destacado": "Carga útil aprox. 1,8 t (peso bruto 4.495 kg − vacío 2.650 kg) · caja frigorífica · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
    }
   },
   {
