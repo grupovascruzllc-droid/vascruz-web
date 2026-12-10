@@ -14,7 +14,9 @@ export function detalleModo(d, modo, P) {
   const num = (x) => Number(x) || 0, r2 = (x) => Math.round(x * 100) / 100;
   const fob = num(d.fob), seguro = num(d.seguro), gestion = num(d.gestion), tec = d.tec;
   const flete = roro ? d.m3 * R.tarifaM3 : P.fleteCont / d.cont;
-  const cig = roro ? R.cig : P.cig;
+  // Contenedor cerrado directo a Bolivia: el transporte del contenedor se divide entre los camiones (reemplaza a la cigüeña).
+  const directo = !roro && d.directo && P.cigDirecto > 0;
+  const cig = roro ? R.cig : directo ? P.cigDirecto / d.cont : P.cig;
   const agente = roro ? 0 : P.agente, puerto = roro ? 0 : P.puerto, almIqq = roro ? 0 : P.almIqq;
   const descons = roro ? R.tramite : P.tramite / d.cont;
   const ibmetro = tec === "PHEV" ? P.ibmetro : 0;
@@ -27,8 +29,8 @@ export function detalleModo(d, modo, P) {
   const costo = fob + flete + seguro + tributos + agente + puerto + almIqq + descons + ibmetro + pagoExt + cig + despachante + almAduana;
   const red = P.redondeo || 10;
   const precio = Math.ceil(Math.round((costo + gestion) / red * 1e6) / 1e6) * red;
-  return { ...d, roro, modo: roro ? "roro" : "cont", flete: r2(flete), cig, agente, puerto, almIqq, descons: r2(descons), ibmetro,
-    pagoExt: r2(pagoExt), despachante, almAduana, base: r2(base), gaR, iceR, ga: r2(ga), ice: r2(ice), iva: r2(iva), tributos: r2(tributos), precio };
+  return { ...d, roro, modo: roro ? "roro" : "cont", flete: r2(flete), agente, puerto, almIqq, descons: r2(descons), ibmetro,
+    directo, cig: r2(cig), pagoExt: r2(pagoExt), despachante, almAduana, base: r2(base), gaR, iceR, ga: r2(ga), ice: r2(ice), iva: r2(iva), tributos: r2(tributos), precio };
 }
 
 export function filasDetalle(d) {
@@ -43,9 +45,9 @@ export function filasDetalle(d) {
     ["Seguro internacional", "Embarque", d.seguro],
     ["Gasto puerto MSC Iquique", "Iquique", d.puerto],
     ["Almacenaje y manipuleo Iquique", "Iquique", d.almIqq],
-    ["Desconsolidado y factura de reexpedición", "Iquique", d.descons],
+    [d.directo ? "Trámite Iquique y factura de reexpedición" : "Desconsolidado y factura de reexpedición", "Iquique", d.descons],
     ...(phev && d.ibmetro ? [["IBMETRO y autorización previa (híbridos)", "Bolivia", d.ibmetro]] : []),
-    ["Transporte Iquique → Santa Cruz (cigüeña)", "Traslado", d.cig],
+    [d.directo ? "Transporte del contenedor cerrado Iquique → Santa Cruz" : "Transporte Iquique → Santa Cruz (cigüeña)", "Traslado", d.cig],
     ["Gestión y servicio de importación", "Vascruz", d.gestion],
   ];
   const lineasTrib = lineasTributos(d, pct);
