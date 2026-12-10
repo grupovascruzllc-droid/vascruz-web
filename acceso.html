@@ -156,7 +156,7 @@ button.foto:hover .thumb{filter:brightness(1.05);box-shadow:0 2px 10px rgba(0,0,
     <div class="cot">
       <form class="card" id="f-cot" novalidate>
         <label for="c-buscar">Buscar vehículo</label>
-        <input id="c-buscar" type="search" autocomplete="off" placeholder="Escriba marca, modelo o tipo · ej.: Miler, BYD, frigorífico">
+        <input id="c-buscar" type="search" autocomplete="off" placeholder="Marca, modelo, tipo o carga · ej.: Miler, frigorífico, 3,5 t">
         <div class="muted" id="c-buscar-n" style="font-size:12.5px;margin:4px 0 0"></div>
         <label for="c-auto">Vehículo</label><select id="c-auto" required></select>
         <div id="c-ver-box" hidden><label for="c-ver">Versión (batería y autonomía)</label><select id="c-ver"></select></div>
@@ -657,6 +657,12 @@ const sinTildes = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036
 // Camiones con varias versiones de batería/autonomía (misma marca, modelo y carrocería): salen una sola vez en la
 // lista ("· 2 versiones — desde USD …") y debajo se elige la versión. Los demás vehículos salen uno por uno.
 let COT_GRUPOS = {};
+// Capacidad de carga del camión (de la ficha: "Carga útil 3,5 t" / "carga 15 t"); "" si la ficha no la trae.
+function cargaDe(m) {
+  if (m.cat !== "Camión") return "";
+  const x = /carga(?: útil)? (\d+(?:,\d+)?) ?t\b/i.exec([m.ficha && m.ficha.destacado, m.version, m.ficha && m.ficha.carga].join(" · "));
+  return x ? x[1] + " t" : "";
+}
 function grupoDe(m) { return m.cat === "Camión" ? [m.marca, m.modelo, m.tipo].join("|") : null; }
 function opcionesAuto(lista) {
   COT_GRUPOS = {};
@@ -664,11 +670,13 @@ function opcionesAuto(lista) {
   const hecho = new Set();
   return lista.map(m => {
     const g = grupoDe(m), vs = g ? COT_GRUPOS[g] : null;
-    if (!vs || vs.length < 2) return `<option value="${m.id}">${esc(nombreAuto(m))} — ${usd(PRECIOS.precios[m.id])}</option>`;
+    const cg1 = cargaDe(m), extra = cg1 && !/carga/i.test(m.version || "") ? " · carga " + cg1 : "";
+    if (!vs || vs.length < 2) return `<option value="${m.id}">${esc(nombreAuto(m))}${esc(extra)} — ${usd(PRECIOS.precios[m.id])}</option>`;
     if (hecho.has(g)) return "";
     hecho.add(g);
     const desde = Math.min(...vs.map(v => PRECIOS.precios[v.id]));
-    return `<option value="g:${esc(g)}">${esc([m.marca, m.modelo].join(" "))} · ${esc(m.tipo || "")} · ${vs.length} versiones — desde ${usd(desde)}</option>`;
+    const cg = cargaDe(m);
+    return `<option value="g:${esc(g)}">${esc([m.marca, m.modelo].join(" "))} · ${esc(m.tipo || "")}${cg ? " · carga " + esc(cg) : ""} · ${vs.length} versiones — desde ${usd(desde)}</option>`;
   }).join("");
 }
 function versionTxt(m) {
@@ -685,8 +693,12 @@ function pintarVersiones() {
 }
 function buscarAuto() {
   const sel = $("#c-auto"), antes = sel.value;
-  const q = sinTildes($("#c-buscar").value).split(/\s+/).filter(Boolean);
-  const f = COT_LISTA.filter(m => { const txt = sinTildes([nombreAuto(m), m.tipo, m.tec === "BEV" ? "electrico" : m.tec === "PHEV" ? "hibrido enchufable" : m.tec].join(" "));
+  // "3,5 t", "3.5t", "5 toneladas" → busca por capacidad de carga exacta (carga=3,5t)
+  const q = sinTildes($("#c-buscar").value)
+    .replace(/(\d+(?:[.,]\d+)?)\s*(?:t|ton|tons|toneladas?)\b/g, (_, n) => " carga=" + n.replace(".", ",") + "t ")
+    .split(/\s+/).filter(Boolean);
+  const f = COT_LISTA.filter(m => { const cg = cargaDe(m);
+    const txt = sinTildes([nombreAuto(m), m.tipo, m.tec === "BEV" ? "electrico" : m.tec === "PHEV" ? "hibrido enchufable" : m.tec, cg ? "carga carga=" + cg.replace(" ", "") : ""].join(" "));
     return q.every(w => txt.includes(w)); });
   sel.innerHTML = f.length ? opcionesAuto(f)
     : `<option value="">Ningún vehículo coincide con la búsqueda</option>`;
