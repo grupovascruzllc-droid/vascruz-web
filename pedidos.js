@@ -17,6 +17,29 @@ export const ETAPAS = [
   ["aduana", "Aduana y nacionalización", "La agencia despachante nacionaliza su vehículo."],
   ["entrega", "Entregado", "¡Su vehículo está listo y entregado!"],
 ];
+// Los textos cambian según cómo viaja el vehículo (Base de Datos del Excel: Categoría, camiones por contenedor y columna AG "directo").
+//  auto: se desconsolida en Iquique y sigue en cigüeña · camion: se baja con grúa en Iquique y viaja por su cuenta
+//  directo: el contenedor no se abre y va cerrado hasta Bolivia · roro: viaja en barco RoRo (no en contenedor)
+export function modoViaje(m) {
+  if (!m || m.cat !== "Camión") return "auto";
+  if (m.directo) return "directo";
+  if (m.cont === 0) return "roro";
+  return "camion";
+}
+const TEXTOS_MODO = {
+  camion: { desconsolidado: ["Desconsolidado en Iquique", "Se abre el contenedor, se baja su camión con grúa y se prepara la factura de reexpedición."],
+    traslado: [null, "Su camión viaja de Iquique a Bolivia."] },
+  directo: { desconsolidado: ["Salida de Iquique en contenedor cerrado", "El contenedor no se abre en Iquique: se carga cerrado en un camión rumbo a Bolivia."],
+    traslado: [null, "El contenedor viaja cerrado de Iquique a Bolivia, con su vehículo adentro."] },
+  roro: { carga: ["Embarque en barco RoRo", "Su camión sube rodando al barco y se asegura en la bodega."],
+    zarpe: [null, "El barco sale del puerto de origen con su camión."], transito: [null, "Su camión viaja por mar hacia Iquique, Chile."],
+    desconsolidado: ["Descarga en Iquique", "Se baja su camión con grúa, se saca del puerto y se prepara la factura de reexpedición."],
+    traslado: [null, "Su camión viaja de Iquique a Bolivia."] },
+};
+export function etapasPara(m) {
+  const t = TEXTOS_MODO[modoViaje(m)] || {};
+  return ETAPAS.map(([k, tit, txt]) => [k, (t[k] && t[k][0]) || tit, (t[k] && t[k][1]) || txt]);
+}
 const NAVIERAS = ["MSC", "Maersk", "CMA CGM", "COSCO", "Hapag-Lloyd", "ONE", "Evergreen", "Otra"];
 
 // Enlace de seguimiento en la web de cada naviera (si no hay uno directo, buscador universal)
@@ -97,7 +120,7 @@ export const CSS_PEDIDOS = `
 export function iniciarPedidos(cx) {
   const { db, doc, getDoc, getDocs, addDoc, updateDoc, setDoc, collection, query, where, serverTimestamp, $, esc, usd, fecha, nombreAuto, telWa, busy, msg, CAT, catById } = cx;
   let deleteDoc = null;
-  const titulo = (k) => (ETAPAS.find(e => e[0] === k) || [k, k])[1];
+  const titulo = (k, m) => (etapasPara(m).find(e => e[0] === k) || [k, k])[1];
   const ultimaEtapa = (p) => { let u = null; ETAPAS.forEach(e => { if (p.etapas && p.etapas[e[0]] && p.etapas[e[0]].hecho) u = e[0]; }); return u; };
   const avance = (p) => Math.round(ETAPAS.filter(e => p.etapas && p.etapas[e[0]] && p.etapas[e[0]].hecho).length / ETAPAS.length * 100);
   const fechaTxt = (f) => f ? new Date(f + "T12:00:00").toLocaleDateString("es-BO", { day: "2-digit", month: "long", year: "numeric" }) : "";
@@ -118,12 +141,12 @@ export function iniciarPedidos(cx) {
     const m = catById[p.vehiculo_id] || {};
     const ult = ultimaEtapa(p), pct = avance(p);
     const idxUlt = ETAPAS.findIndex(e => e[0] === ult);
-    const sig = ETAPAS[idxUlt + 1];
+    const sig = etapasPara(m)[idxUlt + 1];
     const link = enlaceNaviera(p.naviera, p.contenedor);
     const precio = Number(p.precio) || 0;
     const pg = [["reserva", "Reserva 50%", .5], ["chasis", "Chasis 30%", .3], ["iquique", "Iquique 20%", .2]];
     const wa = telWa(p.asesor_tel) || "59177006107";
-    const items = ETAPAS.map((e, i) => {
+    const items = etapasPara(m).map((e, i) => {
       const d = (p.etapas && p.etapas[e[0]]) || {}, hecho = !!d.hecho, actual = !hecho && i === idxUlt + 1;
       const medios = (p.medios || []).filter(x => x.etapa === e[0]);
       return `<li class="${hecho ? "hecho" : actual ? "actual" : ""}"><span class="pto">${hecho ? "✓" : ""}</span>
@@ -135,7 +158,7 @@ export function iniciarPedidos(cx) {
       <div class="seg-card">
         <img class="foto" src="${esc((p.fotos && p.fotos[0]) || p.foto || m.foto || "img/logo.png")}" alt="">
         <div>
-          <div class="seg-estado">${ult === "entrega" ? "Entregado" : esc(ult ? titulo(ult) : "Pedido registrado")}</div>
+          <div class="seg-estado">${ult === "entrega" ? "Entregado" : esc(ult ? titulo(ult, m) : "Pedido registrado")}</div>
           <h2 style="margin:8px 0 2px">${esc(p.vehiculo_nombre || nombreAuto(m))}</h2>
           <div class="muted">${p.color ? "Color: " + esc(p.color) : ""}</div>
           <div class="barra"><span style="width:${pct}%"></span></div>
@@ -187,7 +210,7 @@ export function iniciarPedidos(cx) {
     const lista = ps.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ((b.actualizado?.seconds) || 0) - ((a.actualizado?.seconds) || 0));
     $("#ped-lista").innerHTML = lista.map(p => { const u = ultimaEtapa(p);
       return `<tr><td><b>${esc(p.cliente_nombre || "")}</b><br><span class="muted">${esc(p.cliente_tel || "")}</span></td><td>${esc(p.vehiculo_nombre || "")}<br><span class="muted">${esc(p.chasis || "")}</span></td>
-        <td>${esc(p.contenedor || "—")}<br><span class="muted">${esc(p.naviera || "")}</span></td><td><span class="pill ${u === "entrega" ? "g" : ""}">${esc(u ? titulo(u) : "Registrado")}</span><br><span class="muted">${avance(p)}%</span></td>
+        <td>${esc(p.contenedor || "—")}<br><span class="muted">${esc(p.naviera || "")}</span></td><td><span class="pill ${u === "entrega" ? "g" : ""}">${esc(u ? titulo(u, catById[p.vehiculo_id]) : "Registrado")}</span><br><span class="muted">${avance(p)}%</span></td>
         <td><div class="actions" style="margin:0"><button class="btn btn-gold btn-sm" data-ed="${p.id}">Actualizar</button></div></td></tr>`; }).join("")
       || `<tr><td colspan="5" class="muted">Todavía no hay pedidos. Pulse "Nuevo pedido".</td></tr>`;
     $("#ped-lista").querySelectorAll("[data-ed]").forEach(b => b.onclick = () => abrir(lista.find(p => p.id === b.dataset.ed)));
@@ -230,7 +253,7 @@ export function iniciarPedidos(cx) {
         <div><label>Pagos recibidos</label><div class="actions" style="margin:4px 0 0">${[["reserva", "Reserva 50%"], ["chasis", "Chasis 30%"], ["iquique", "Iquique 20%"]].map(([k, t]) => `<label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:500"><input type="checkbox" id="pf-pago-${k}" style="width:auto" ${p.pagos && p.pagos[k] ? "checked" : ""}>${t}</label>`).join("")}</div></div>
       </div>
       <h3 style="margin-top:18px">Etapas</h3><p class="muted" style="margin:2px 0 0">Marque cada etapa cumplida, con su fecha y, si quiere, una nota para el cliente.</p>
-      <div class="ed-etapas">${ETAPAS.map(([k, t]) => { const d = (p.etapas || {})[k] || {}; return `<div class="ed-etapa"><input type="checkbox" data-k="${k}" ${d.hecho ? "checked" : ""}><b>${esc(t)}</b><input type="date" data-f="${k}" value="${esc(d.fecha || "")}"><input class="nota-in" data-n="${k}" placeholder="Nota para el cliente (opcional)" value="${esc(d.nota || "")}"></div>`; }).join("")}</div>
+      <div class="ed-etapas" id="pf-etapas">${etapasPara(catById[p.vehiculo_id]).map(([k, t]) => { const d = (p.etapas || {})[k] || {}; return `<div class="ed-etapa"><input type="checkbox" data-k="${k}" ${d.hecho ? "checked" : ""}><b>${esc(t)}</b><input type="date" data-f="${k}" value="${esc(d.fecha || "")}"><input class="nota-in" data-n="${k}" placeholder="Nota para el cliente (opcional)" value="${esc(d.nota || "")}"></div>`; }).join("")}</div>
       <h3 style="margin-top:18px">Videos y fotos</h3><p class="muted" style="margin:2px 0 0">Pegue el enlace de YouTube (no listado) o de Google Drive (compartido "cualquiera con el enlace").</p>
       <div id="pf-medios"></div>
       <button type="button" class="btn btn-line btn-sm" id="pf-mas" style="margin-top:8px">+ Agregar video o foto</button>
@@ -238,13 +261,18 @@ export function iniciarPedidos(cx) {
       <div class="msg" id="m-ped" hidden></div>`;
     const medios = $("#pf-medios");
     const filaMedio = (x = {}) => { const d = document.createElement("div"); d.className = "ed-medio";
-      d.innerHTML = `<select data-m="etapa">${opciones(ETAPAS.map(e => [e[0], e[1]]), x.etapa || "carga")}</select><input data-m="titulo" placeholder="Título (ej.: Cambio de idioma)" value="${esc(x.titulo || "")}"><input data-m="url" placeholder="https://youtu.be/… o https://drive.google.com/…" value="${esc(x.url || "")}"><button type="button" class="btn btn-line btn-sm">Quitar</button>`;
+      d.innerHTML = `<select data-m="etapa">${opciones(etapasPara(catById[$("#pf-auto").value]).map(e => [e[0], e[1]]), x.etapa || "carga")}</select><input data-m="titulo" placeholder="Título (ej.: Cambio de idioma)" value="${esc(x.titulo || "")}"><input data-m="url" placeholder="https://youtu.be/… o https://drive.google.com/…" value="${esc(x.url || "")}"><button type="button" class="btn btn-line btn-sm">Quitar</button>`;
       d.querySelector("button").onclick = () => d.remove(); medios.appendChild(d); };
     (p.medios || []).forEach(filaMedio);
     $("#pf-mas").onclick = () => filaMedio();
     $("#pf-cancelar").onclick = () => { f.hidden = true; EDIT = null; };
     f.querySelectorAll("input[type=checkbox][data-k]").forEach(c => c.onchange = () => { const fi = f.querySelector(`[data-f="${c.dataset.k}"]`); if (c.checked && !fi.value) fi.value = new Date().toISOString().slice(0, 10); });
-    $("#pf-auto").onchange = () => { const pr = cx.PRECIOS_DE && cx.PRECIOS_DE($("#pf-auto").value); if (pr && !$("#pf-precio").value) $("#pf-precio").value = pr; };
+    $("#pf-auto").onchange = () => {
+      // Nombres de etapas según el vehículo elegido (cigüeña, camión, contenedor cerrado o RoRo)
+      const E = etapasPara(catById[$("#pf-auto").value]);
+      f.querySelectorAll("#pf-etapas .ed-etapa").forEach((d, i) => { d.querySelector("b").textContent = E[i][1]; });
+      f.querySelectorAll('#pf-medios [data-m="etapa"]').forEach(sel => [...sel.options].forEach((o, i) => { o.textContent = E[i][1]; }));
+      const pr = cx.PRECIOS_DE && cx.PRECIOS_DE($("#pf-auto").value); if (pr && !$("#pf-precio").value) $("#pf-precio").value = pr; };
     if (!EDIT) $("#pf-auto").onchange();
     $("#pf-guardar").onclick = (ev) => busy(ev.target, guardar);
     if (EDIT) $("#pf-borrar").onclick = (ev) => busy(ev.target, borrar);
@@ -277,7 +305,7 @@ export function iniciarPedidos(cx) {
     } catch (err) { return msg(m, cx.errorEs(err) + (err.code === "permission-denied" ? " Revise que las reglas nuevas de Firebase estén publicadas." : ""), "err"); }
     const ult = ultimaEtapa(datos);
     const url = location.origin + location.pathname;
-    const texto = `Hola ${datos.cliente_nombre}, actualizamos el seguimiento de su ${datos.vehiculo_nombre}${ult ? ": " + titulo(ult) : ""}. Véalo con su usuario en ${url} → "Mi importación".`;
+    const texto = `Hola ${datos.cliente_nombre}, actualizamos el seguimiento de su ${datos.vehiculo_nombre}${ult ? ": " + titulo(ult, auto) : ""}. Véalo con su usuario en ${url} → "Mi importación".`;
     $("#ped-form").innerHTML = `<div class="msg ok" style="margin:0">✅ Pedido guardado. El cliente ya ve la actualización en "Mi importación".</div>
       <div class="actions">${datos.cliente_tel ? `<a class="btn btn-gold" href="https://wa.me/${telWa(datos.cliente_tel)}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Avisar al cliente por WhatsApp</a>` : ""}<button type="button" class="btn btn-line" id="pf-cerrar">Cerrar</button></div>`;
     $("#pf-cerrar").onclick = () => { $("#ped-form").hidden = true; };
