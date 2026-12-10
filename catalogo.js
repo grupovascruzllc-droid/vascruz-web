@@ -1,6 +1,6 @@
 // Generado automáticamente desde el Excel de Vascruz con "Actualizar web". No editar a mano.
 window.VASCRUZ_CATALOGO = {
- "actualizado": "2026-12-10T22:15:09Z",
+ "actualizado": "2026-12-10T22:23:59Z",
  "modelos": [
   {
    "id": 1,
@@ -1473,7 +1473,7 @@ window.VASCRUZ_CATALOGO = {
    "autonomia": 450,
    "colores": "Blanco o amarillo (otros colores a consultar)",
    "precio": null,
-   "foto": "img/autos/32_FOTON_Furgon.jpg",
+   "foto": "img/autos/57_FOTON_Aumark_Z.jpg",
    "ficha": {
     "bateria": "165,15 kWh LFP (CATL)",
     "bateria_destacado": "165 kWh",
@@ -1501,7 +1501,7 @@ window.VASCRUZ_CATALOGO = {
    "autonomia": 450,
    "colores": "Blanco o amarillo (otros colores a consultar)",
    "precio": null,
-   "foto": "img/autos/32_FOTON_Furgon.jpg",
+   "foto": "img/autos/57_FOTON_Aumark_Z.jpg",
    "ficha": {
     "bateria": "165,15 kWh LFP (CATL)",
     "bateria_destacado": "165 kWh",
@@ -1558,6 +1558,7 @@ window.VASCRUZ_CATALOGO = {
   "44_FOTON_Ouhang_ER.jpg": "792ea036037c4a5c16af59e7b3ee33032ac79c77",
   "45_FOTON_Miler_EM_Furgon.jpg": "e2884c8dac83b8eb460b990ed736f7a723f38a39",
   "46_FOTON_Miler_EM_Frigorifico.jpg": "4d98e8bac6602c57d6846d7d849a9171dd980787",
-  "47_FOTON_Miler_EM_Plataforma.jpg": "2e31d75c24aeb63badf919da6cd985ab65b2eed5"
+  "47_FOTON_Miler_EM_Plataforma.jpg": "2e31d75c24aeb63badf919da6cd985ab65b2eed5",
+  "57_FOTON_Aumark_Z.jpg": "b37b5e68ae68af92aa047d6e252dcaad63b9fd97"
  }
 };
