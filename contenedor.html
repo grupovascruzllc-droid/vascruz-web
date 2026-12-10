@@ -115,15 +115,23 @@ try {
 
   // Desglose: una columna por vehículo (montos por unidad)
   const hay = (k) => L.some(l => Number(l[k]) > 0);
+  // Cómo sigue desde Iquique (lo elige la cotización): cigüeña (autos), camiones bajados en Iquique o contenedor cerrado directo.
+  const modoT = p.transporte_modo || "cig";
+  const txtLog = modoT === "camion" ? "Grúa, manipuleo y factura de reexpedición en Iquique" : "Gasto logístico en puerto Iquique (desconsolidado y reexpedición)";
+  const txtCig = modoT === "directo" ? "Transporte del contenedor cerrado Iquique → Santa Cruz" : modoT === "camion" ? "Transporte del camión Iquique → Santa Cruz" : "Transporte terrestre Iquique → Santa Cruz (cigüeña)";
+  const txtCigCorto = modoT === "directo" ? "Transporte del contenedor cerrado Iquique → Santa Cruz" : "Transporte terrestre Iquique → Santa Cruz";
+  const notaDiv = modoT === "directo" ? "El flete marítimo y el transporte del contenedor cerrado hasta Santa Cruz se dividen entre los " + U + " vehículos (el contenedor no se abre en Iquique)."
+    : modoT === "camion" ? "El flete marítimo del contenedor se divide entre los " + U + " vehículos; la grúa en Iquique y el transporte a Santa Cruz se cobran por camión."
+    : "El flete marítimo y la logística de puerto del contenedor se dividen entre los " + U + " vehículos.";
   // Porcentaje en el nombre de la fila solo si es el mismo para todos los vehículos que lo pagan
   const tasa = (k) => { const v = [...new Set(L.filter(l => typeof l[k] === "number" && l[k] > 0).map(l => Math.round(l[k] * 10000)))];
     return v.length === 1 ? " " + String(v[0] / 100).replace(".", ",") + "%" : ""; };
   const filas = [
     ["Compra del vehículo en China (FOB)", "fob"],
     ["Flete marítimo (parte del contenedor)", "flete"],
-    ["Gasto logístico en puerto Iquique", "logistica"],
+    ...(hay("logistica") ? [[modoT === "camion" ? txtLog : "Gasto logístico en puerto Iquique", "logistica"]] : []),
     ["Seguro internacional", "seguro"],
-    ["Transporte terrestre Iquique → Santa Cruz", "cig"],
+    [txtCigCorto, "cig"],
     ...(hay("aduana") ? [["Agencia despachante y almacenaje en aduana", "aduana"]] : []),
     ...(hay("otros") ? [["Otros gastos de importación", "otros"]] : []),
     ...(hay("ga") ? [["Gravamen arancelario" + tasa("ga_pct") + " (sobre el valor CIF)", "ga"]] : []),
@@ -139,7 +147,7 @@ try {
       <tr><td>Cantidad</td>${L.map(l => `<td>${l.cant}</td>`).join("")}</tr>
       <tr class="gran"><td>Total</td>${L.map(l => `<td>${usd(l.total)}</td>`).join("")}</tr>
     </tbody></table></div>
-    <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0">El flete marítimo y la logística de puerto del contenedor se dividen entre los ${U} vehículos.${notaCIF}</p>`;
+    <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0">${notaDiv}${notaCIF}</p>`;
 
   // Opción "contenedor completo" (?v=completo): totales de todo el contenedor y, al final, el costo por vehículo.
   const completo = params.get("v") === "completo";
@@ -171,7 +179,7 @@ try {
     <div class="tbl"><table class="det"><thead><tr><th>Concepto</th>${LQ.map(l => `<th>${esc(l.nombre)}</th>`).join("")}</tr></thead><tbody>
       ${filaLq("Valor FOB del vehículo", l => usd(l.fob))}
       ${filaLq("Flete marítimo (parte del contenedor)", l => usd(l.flete))}
-      ${filaLq("Transporte terrestre Iquique → Santa Cruz", l => usd(l.cig))}
+      ${filaLq(txtCigCorto, l => usd(l.cig))}
       ${filaLq("Transporte total", l => usd(l.transp))}
       ${filaLq("10% del transporte (para la base)", l => usd(l.diez))}
       ${filaLq("Seguro", l => usd(l.seguro))}
@@ -191,9 +199,9 @@ try {
   const conceptos = [
     ["Compra de los vehículos en China (FOB)", "fob"],
     ["Flete marítimo / naviera del contenedor", "flete"],
-    ["Gasto logístico en puerto Iquique (desconsolidado y reexpedición)", "logistica"],
+    [txtLog, "logistica"],
     ["Seguro internacional", "seguro"],
-    ["Transporte terrestre Iquique → Santa Cruz", "cig"],
+    [txtCig, "cig"],
     ["Agencia despachante y almacenaje en aduana", "aduana"],
     ["Otros gastos de importación", "otros"],
     ["Gravamen arancelario", "ga"],
@@ -215,7 +223,7 @@ try {
       ${L.map(l => `<tr><td>${esc(l.nombre)}</td><td style="text-align:right">${l.cant}</td><td style="text-align:right">${usd(l.precio)}</td><td style="text-align:right">${usd(l.total)}</td></tr>`).join("")}
       <tr class="sub"><td>Total</td><td style="text-align:right">${U}</td><td></td><td style="text-align:right">${usd(p.precio)}</td></tr>
     </tbody></table></div>
-    <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0">Todos los vehículos viajan juntos en un mismo contenedor: el flete y la logística de puerto se pagan una vez por el contenedor.${notaCIF}</p>`;
+    <p style="font-size:11.5px;color:var(--muted);margin:6px 0 0">Todos los vehículos viajan juntos en un mismo contenedor. ${notaDiv}${notaCIF}</p>`;
 
   out.innerHTML = `<div class="hoja">
     <div class="top"><img src="img/logo-sm.png" alt="Vascruz Import &amp; Export SRL">
