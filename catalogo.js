@@ -1,6 +1,6 @@
 // Generado automáticamente desde el Excel de Vascruz con "Actualizar web". No editar a mano.
 window.VASCRUZ_CATALOGO = {
- "actualizado": "2026-12-10T22:23:59Z",
+ "actualizado": "2026-12-10T22:51:58Z",
  "modelos": [
   {
    "id": 1,
@@ -922,8 +922,8 @@ window.VASCRUZ_CATALOGO = {
     "traccion": "Trasera (4x2)",
     "dimensiones": "5.960 × 2.050 × ~3.300 mm (alto con caja estimado; chasis 2.465 mm)",
     "distancia_ejes": "3.360 mm",
-    "carga": "Carga rápida DC 2C · CLTC 150 km eléctrico / 1.100 km combinados",
-    "destacado": "Carga útil aprox. 1,8 t (peso bruto 4.495 kg − vacío 2.650 kg) · caja frigorífica · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
+    "carga": "Carga rápida DC 2C · CLTC 150 km eléctrico / 1.000 km combinados",
+    "destacado": "Peso bruto 4.495 kg (chasis 2.650 kg; caja frigorífica + mercadería hasta aprox. 1,8 t) · caja frigorífica · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
    }
   },
   {
@@ -951,7 +951,7 @@ window.VASCRUZ_CATALOGO = {
     "dimensiones": "5.960 × 2.050 × ~3.300 mm (alto con caja estimado; chasis 2.465 mm)",
     "distancia_ejes": "3.360 mm",
     "carga": "CLTC 300 km",
-    "destacado": "Carga útil aprox. 1,8 t (peso bruto 4.495 kg − vacío 2.650 kg) · caja frigorífica · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
+    "destacado": "Peso bruto 4.495 kg (chasis 2.650 kg; caja frigorífica + mercadería hasta aprox. 1,8 t) · caja frigorífica · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
    }
   },
   {
@@ -979,7 +979,7 @@ window.VASCRUZ_CATALOGO = {
     "dimensiones": "5.960 × 2.050 × ~3.300 mm (alto con caja estimado; chasis 2.465 mm)",
     "distancia_ejes": "3.360 mm",
     "carga": "CLTC 400 km",
-    "destacado": "Carga útil aprox. 1,8 t (peso bruto 4.495 kg − vacío 2.650 kg) · caja frigorífica · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
+    "destacado": "Peso bruto 4.495 kg (chasis 2.650 kg; caja frigorífica + mercadería hasta aprox. 1,8 t) · caja frigorífica · ESC, EPB, AVH · pantalla DiLink 10,1 pulgadas"
    }
   },
   {
@@ -1501,7 +1501,7 @@ window.VASCRUZ_CATALOGO = {
    "autonomia": 450,
    "colores": "Blanco o amarillo (otros colores a consultar)",
    "precio": null,
-   "foto": "img/autos/57_FOTON_Aumark_Z.jpg",
+   "foto": "img/autos/58_FOTON_Aumark_Z_Frigorifico.jpg",
    "ficha": {
     "bateria": "165,15 kWh LFP (CATL)",
     "bateria_destacado": "165 kWh",
@@ -1559,6 +1559,7 @@ window.VASCRUZ_CATALOGO = {
   "45_FOTON_Miler_EM_Furgon.jpg": "e2884c8dac83b8eb460b990ed736f7a723f38a39",
   "46_FOTON_Miler_EM_Frigorifico.jpg": "4d98e8bac6602c57d6846d7d849a9171dd980787",
   "47_FOTON_Miler_EM_Plataforma.jpg": "2e31d75c24aeb63badf919da6cd985ab65b2eed5",
-  "57_FOTON_Aumark_Z.jpg": "b37b5e68ae68af92aa047d6e252dcaad63b9fd97"
+  "57_FOTON_Aumark_Z.jpg": "b37b5e68ae68af92aa047d6e252dcaad63b9fd97",
+  "58_FOTON_Aumark_Z_Frigorifico.jpg": "e31946354910cd9b0963c0b04983a862ebee1082"
  }
 };
