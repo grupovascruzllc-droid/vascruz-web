@@ -274,10 +274,20 @@ async function unzipXlsx(buf) {
 // Parámetros de costos (hoja "Parámetros", columna C) para el cotizador por contenedor de la web.
 var FILAS_PARAM = { fleteCont: 5, tramite: 6, agente: 9, seguro: 10, puerto: 11, almIqq: 12, ibmetro: 13, despachante: 14,
   almAduana: 15, cig: 17, pctTransp: 19, iva: 20, gaBEV: 21, iceBEV: 22, gaPHEV: 23, icePHEV: 24, pagoExt: 26, redondeo: 27,
-  gaGas: 37, iceGas: 38 };
+  gaGas: 37, iceGas: 38, cigDirecto: 39, tramCamion: 71, cigCamion: 72 };
 function buildParam(par) {
   var out = {};
   Object.keys(FILAS_PARAM).forEach(function (k) { var v = cell(par, FILAS_PARAM[k], 3); out[k] = typeof v === "number" && isFinite(v) ? v : 0; });
+  return out;
+}
+
+// Costos RoRo por unidad (hoja "Cotizador RoRo"), igual que actualizar_web.js del Excel.
+function buildRoro(rs, desglose) {
+  if (!rs || !/RoRo/i.test(String(cell(rs, 25, 1) || ""))) return null;
+  var n = function (r) { var v = cell(rs, r, 3); return typeof v === "number" && isFinite(v) ? v : null; };
+  var out = { tarifaM3: n(25), tramite: n(26), cig: n(28), otros: n(29), m3: {} };
+  if (out.tarifaM3 === null || out.tramite === null || out.cig === null || out.otros === null) return null;
+  Object.keys(desglose || {}).forEach(function (id) { var d = desglose[id]; if (d && d.cat === "Camión" && typeof d.m3 === "number" && d.m3 > 0) out.m3[id] = d.m3; });
   return out;
 }
 
@@ -301,6 +311,8 @@ function buildDetalle(base, calc, comis) {
       // Camiones: capacidad real por contenedor (0 = solo RoRo) y volumen para el flete RoRo.
       roro: X.cat && textOrNull(cell(base, r3, X.cat)) === "Camión" && X.cont && cell(base, r3, X.cont) === 0,
       m3: numOrNull(cell(base, r3, 25)),
+      // Camión en contenedor cerrado directo a Bolivia (Base de Datos, columna AG = "Sí"): sin desconsolidado en Iquique.
+      directo: textOrNull(cell(base, r3, 33)) === "Sí",
       fob: fob, agente: c(13), flete: c(6), seguro: c(7), puerto: c(14), almIqq: c(15), descons: c(16),
       ibmetro: textOrNull(cell(base, r3, 7)) === "PHEV" ? c(17) : 0, cig: c(19), gestion: c(26), pagoExt: c(18),
       tributos: c(12), ga: c(9), ice: c(10), iva: c(11), base: c(8), despachante: c(20), almAduana: c(21),
@@ -343,6 +355,7 @@ export async function leerExcelPrivado(arrayBuffer) {
     n++;
   }
   const param = map["Parámetros"] ? buildParam(hoja("Parámetros")) : null;
+  if (param) param.roro = map["Cotizador RoRo"] ? buildRoro(hoja("Cotizador RoRo"), det.desglose) : null;
   const eeuu = map["Parámetros"] && map["Base EE.UU."] ? buildEEUU(hoja("Parámetros"), hoja("Base EE.UU.")) : null;
   return { n, precios, fob, desglose: det.desglose, comisiones: det.comisiones, param, eeuu, errores: errores.concat(det.errores) };
 }

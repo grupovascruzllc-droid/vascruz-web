@@ -77,6 +77,8 @@ function filasRoro(d, pct) {
     ["Grúa, manipuleo y factura de reexpedición en Iquique", "Iquique", d.descons],
     ["Transporte terrestre Iquique → Santa Cruz", "Traslado", d.cig],
     ["Otros gastos (agente China, almacenajes, despachante y aduana)", "Varios", d.despachante],
+    // Híbridos enchufables: el precio del Excel (hoja "Cálculo de Costos") incluye IBMETRO también en RoRo.
+    ...(d.tec === "PHEV" && d.ibmetro ? [["IBMETRO y autorización previa (híbridos)", "Bolivia", d.ibmetro]] : []),
     ["Gestión y servicio de importación", "Vascruz", d.gestion],
   ];
   const tributos = lineasTributos(d, pct);

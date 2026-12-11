@@ -409,7 +409,7 @@ import {
   serverTimestamp, usd, esc, nombreAuto, errorEs, crearCuenta, telWa,
   updatePassword, EmailAuthProvider, reauthenticateWithCredential, usuarioAEmail, esUsuarioCelular, usuarioVisible, claveSeisNumeros
 } from "./fb.js?v=5";
-import { tablaDetalle, CSS_DETALLE, usd2, detalleModo } from "./detalle.js?v=9";
+import { tablaDetalle, CSS_DETALLE, usd2, detalleModo } from "./detalle.js?v=10";
 import { iniciarPedidos, CSS_PEDIDOS } from "./pedidos.js?v=5";
 import { iniciarEEUU } from "./eeuu.js?v=5";
 document.head.insertAdjacentHTML("beforeend", `<style>${CSS_DETALLE}${CSS_PEDIDOS}</style>`);
@@ -847,7 +847,8 @@ function ctCalculo() {
   let ocupa = 0, hayCamion = false;
   for (const l of lineas) {
     const d = ctDato(l.id), m = catById[l.id], nom = m ? nombreAuto(m) : "";
-    if (d.cat !== "Camión") continue;
+    // Autos: también ocupan lugar (como la columna "Espacio que ocupa" del Excel), según cuántos entran por contenedor.
+    if (d.cat !== "Camión") { if (d.cont > 0) ocupa += Number(l.cant) / d.cont; continue; }
     hayCamion = true;
     // El Excel dice RoRo (no entra): los asesores no pueden ponerlo; el administrador sí, indicando cuántos entran.
     const cap = d.cont > 0 ? d.cont : ES_ADMIN ? ctCap(l) : 0;
@@ -1337,7 +1338,7 @@ $("#xls").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return; const out = $("#xls-res");
   out.innerHTML = `<div class="msg info">Leyendo ${esc(f.name)}…</div>`;
   try {
-    const { leerExcelPrivado } = await import("./xlsx-lector.js?v=8");
+    const { leerExcelPrivado } = await import("./xlsx-lector.js?v=9");
     const r = await leerExcelPrivado(await f.arrayBuffer());
     if (r.errores.length) { out.innerHTML = `<div class="msg err">Revise el Excel (no se guardó nada):<br>${r.errores.map(esc).join("<br>")}<br>Si acaba de cambiar precios, abra el Excel, guárdelo y vuelva a intentar.</div>`; return; }
     if (!r.n) { out.innerHTML = `<div class="msg err">No hay vehículos con "Sí" en "Incluir en catálogo".</div>`; return; }

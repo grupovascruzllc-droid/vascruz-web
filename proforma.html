@@ -69,7 +69,7 @@ h2{font:700 20px var(--display);margin:4px 0 2px}
 <script type="module">
 import { leerPublico, usd, esc, nombreAuto, telWa, listoParaImprimir } from "./publico.js?v=1";
 import { descargarPDF, abrirPDF, esIOS, esSafari } from "./pdf.js?v=2";
-import { tablaDetalle, CSS_DETALLE } from "./detalle.js?v=9";
+import { tablaDetalle, CSS_DETALLE } from "./detalle.js?v=10";
 document.head.insertAdjacentHTML("beforeend", `<style>${CSS_DETALLE}
 .ficha{display:grid;grid-template-columns:1fr 1fr;gap:2px 24px;font-size:13px;margin-top:14px}
 .ficha div{padding:3px 0;border-bottom:1px dotted var(--line)}.ficha span{color:var(--muted);display:inline-block;min-width:96px}
@@ -123,6 +123,8 @@ try {
   const fmt = (d) => d.toLocaleDateString("es-BO", { day: "2-digit", month: "long", year: "numeric" });
   const tec = v.tec === "BEV" ? "100% eléctrico" : v.tec === "PHEV" ? "Híbrido enchufable" : v.tec;
   const gas = v.tec === "Gasolina";
+  // Gasolina o camiones con arancel/ICE: no se puede decir "0% de gravamen" en las condiciones.
+  const conTributos = gas || !!(p.detalle && (Number(p.detalle.ga) > 0 || Number(p.detalle.ice) > 0));
   const filas = [["Tecnología", tec], ["Carrocería", v.tipo], ["Capacidad de carga", (() => { const x = /cami[oó]n/i.test(v.tipo || "") && /carga(?: útil)?(?: aprox\.)? (\d+(?:,\d+)?) ?t\b/i.exec([f.destacado, v.version, f.carga].join(" · ")); return x ? x[1] + " toneladas" : ""; })()], ["Autonomía", v.autonomia ? v.autonomia + " km" : (f.carga || "")], [gas ? "Motor" : "Batería", f.bateria], ["Potencia", f.potencia],
     ["Tracción", f.traccion], ["Dimensiones (L × A × H)", f.dimensiones], ["Color", p.color]].filter(r => r[1]);
   const pg = p.pagos || [];
@@ -180,7 +182,7 @@ try {
         <tr><td>3.er pago — Iquique (20%)</td><td>Con el vehículo en Iquique, Chile</td><td>${usd(pg[2])}</td></tr></table>
     </div>
     ${p.nota ? `<div class="nota">${esc(p.nota)}</div>` : ""}
-    <div class="cond"><b>Condiciones:</b> Precio en dólares americanos (USD), con el vehículo nuevo importado de fábrica y entregado en Santa Cruz de la Sierra. Vehículos eléctricos e híbridos enchufables nuevos con 0% de gravamen arancelario e ICE según normativa vigente. Sujeto a disponibilidad de stock, versión y color al momento de la reserva. Esta proforma no constituye factura ni contrato.</div>
+    <div class="cond"><b>Condiciones:</b> Precio en dólares americanos (USD), con el vehículo nuevo importado de fábrica y entregado en Santa Cruz de la Sierra. ${conTributos ? "Incluye los tributos de importación de este vehículo (gravamen arancelario, ICE e IVA según su partida arancelaria)." : "Vehículos eléctricos e híbridos enchufables nuevos con 0% de gravamen arancelario e ICE según normativa vigente."} Sujeto a disponibilidad de stock, versión y color al momento de la reserva. Esta proforma no constituye factura ni contrato.</div>
     <div class="firma"><div><b>${esc(p.asesor_nombre)}</b>Asesor de Vascruz${p.asesor_tel ? " · " + esc(p.asesor_tel) : ""}</div><div style="text-align:right"><b>Vascruz Import &amp; Export SRL</b>Santa Cruz de la Sierra, Bolivia</div></div>
   </div>`;
   }
