@@ -109,7 +109,7 @@ try {
   const nombre = [v.marca, v.modelo].filter(Boolean).join(" ") + (v.anio ? " " + v.anio : "");
   const fch = p.fecha && p.fecha.toDate ? p.fecha.toDate() : new Date();
   const fmt = (d) => d.toLocaleDateString("es-BO", { day: "2-digit", month: "long", year: "numeric" });
-  const vence = new Date(fch.getTime() + (p.validez_dias || 7) * 864e5);
+  const vence = new Date(fch.getTime() + (p.validez_dias || 3) * 864e5);
   const pg = p.pagos || [];
   const foto = v.foto ? (/^(https?:|img\/)/.test(v.foto) ? v.foto : "img/eeuu/" + v.foto) : "";
   document.title = `Cotización ${p.numero} — ${nombre} desde EE.UU. | Vascruz`;
@@ -169,7 +169,8 @@ try {
     ${p.nota ? `<div class="nota">${esc(p.nota)}</div>` : ""}
     <div class="cond">• Cotización referencial en dólares americanos, sujeta a variación de flete, gastos portuarios y tributos al momento de la nacionalización (la Aduana Nacional puede valorar el vehículo con su precio de referencia).<br>
       • Precio por unidad puesto en Santa Cruz de la Sierra. Sujeto a disponibilidad del vehículo al momento de la reserva.<br>
-      • No constituye factura ni contrato. Validez: ${p.validez_dias || 7} días calendario.</div>
+      • Precio aproximado: el stock se confirma con el proveedor y el precio puede variar por incrementos del transporte u otros costos de la importación.<br>
+      • No constituye factura ni contrato. Validez: ${p.validez_dias || 3} días calendario.</div>
     <div class="firma"><div><b>${esc(p.asesor_nombre)}</b>Asesor de Vascruz${p.asesor_tel ? " · " + esc(p.asesor_tel) : ""}</div><div style="text-align:right"><b>José María Vásquez Aguado</b>Gerente General — Vascruz Import &amp; Export SRL</div></div>
   </div>`;
 

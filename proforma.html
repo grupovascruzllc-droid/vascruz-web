@@ -119,7 +119,7 @@ try {
   if (!p) throw 0;
   const v = p.vehiculo || {}, f = v.ficha || {};
   const fch = p.fecha && p.fecha.toDate ? p.fecha.toDate() : new Date();
-  const vence = new Date(fch.getTime() + (p.validez_dias || 15) * 864e5);
+  const vence = new Date(fch.getTime() + (p.validez_dias || 3) * 864e5);
   const fmt = (d) => d.toLocaleDateString("es-BO", { day: "2-digit", month: "long", year: "numeric" });
   const tec = v.tec === "BEV" ? "100% eléctrico" : v.tec === "PHEV" ? "Híbrido enchufable" : v.tec;
   const gas = v.tec === "Gasolina";
@@ -141,7 +141,7 @@ try {
       ${cabecera}
       <div class="tit"><h1 style="font-size:19px">COTIZACIÓN — VEHÍCULO ${v.tec === "PHEV" ? "HÍBRIDO ENCHUFABLE" : gas ? "A GASOLINA" : "ELÉCTRICO"} IMPORTADO DE CHINA</h1><div class="num">N.° ${esc(p.numero)}</div></div>
       <div class="meta">
-        <div><span>Fecha:</span> ${fmt(fch)}</div><div><span>Válida hasta:</span> ${fmt(new Date(fch.getTime() + 7 * 864e5))}</div>
+        <div><span>Fecha:</span> ${fmt(fch)}</div><div><span>Válida hasta:</span> ${fmt(vence)}</div>
         <div><span>Cliente:</span> <b>${esc(p.cliente_nombre)}</b></div><div><span>Asesor:</span> ${esc(p.asesor_nombre)}</div>
         ${p.cliente_doc ? `<div><span>CI / NIT:</span> ${esc(p.cliente_doc)}</div>` : ""}${p.cliente_tel ? `<div><span>Celular:</span> ${esc(p.cliente_tel)}</div>` : ""}
       </div>
@@ -154,7 +154,8 @@ try {
       ${p.nota ? `<div class="nota">${esc(p.nota)}</div>` : ""}
       <div class="cond">• Cotización referencial en dólares americanos, sujeta a variación de flete, gastos portuarios y tributos al momento de la nacionalización.<br>
         • Precio por vehículo puesto en Santa Cruz de la Sierra. Incluye idioma español${gas ? "" : " y cargador"} según especificación del proveedor.<br>
-        • Validez de la cotización: 7 días calendario.</div>
+        • Precio aproximado: el stock se confirma con el proveedor y el precio puede variar por incrementos del transporte u otros costos de la importación.<br>
+        • Validez de la cotización: ${p.validez_dias || 3} días calendario.</div>
       <div class="firma"><div><b>${esc(p.asesor_nombre)}</b>Asesor de Vascruz${p.asesor_tel ? " · " + esc(p.asesor_tel) : ""}</div><div style="text-align:right"><b>José María Vásquez Aguado</b>Gerente General — Vascruz Import &amp; Export SRL</div></div>
     </div>`;
   } else {
@@ -182,7 +183,7 @@ try {
         <tr><td>3.er pago — Iquique (20%)</td><td>Con el vehículo en Iquique, Chile</td><td>${usd(pg[2])}</td></tr></table>
     </div>
     ${p.nota ? `<div class="nota">${esc(p.nota)}</div>` : ""}
-    <div class="cond"><b>Condiciones:</b> Precio en dólares americanos (USD), con el vehículo nuevo importado de fábrica y entregado en Santa Cruz de la Sierra. ${conTributos ? "Incluye los tributos de importación de este vehículo (gravamen arancelario, ICE e IVA según su partida arancelaria)." : "Vehículos eléctricos e híbridos enchufables nuevos con 0% de gravamen arancelario e ICE según normativa vigente."} Sujeto a disponibilidad de stock, versión y color al momento de la reserva. Esta proforma no constituye factura ni contrato.</div>
+    <div class="cond"><b>Condiciones:</b> Precio en dólares americanos (USD), con el vehículo nuevo importado de fábrica y entregado en Santa Cruz de la Sierra. ${conTributos ? "Incluye los tributos de importación de este vehículo (gravamen arancelario, ICE e IVA según su partida arancelaria)." : "Vehículos eléctricos e híbridos enchufables nuevos con 0% de gravamen arancelario e ICE según normativa vigente."} Sujeto a disponibilidad de stock, versión y color al momento de la reserva. Precio aproximado: el stock se confirma con el proveedor y el precio puede variar por incrementos del transporte u otros costos de la importación. Validez: ${p.validez_dias || 3} días calendario. Esta proforma no constituye factura ni contrato.</div>
     <div class="firma"><div><b>${esc(p.asesor_nombre)}</b>Asesor de Vascruz${p.asesor_tel ? " · " + esc(p.asesor_tel) : ""}</div><div style="text-align:right"><b>Vascruz Import &amp; Export SRL</b>Santa Cruz de la Sierra, Bolivia</div></div>
   </div>`;
   }

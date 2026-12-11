@@ -251,7 +251,7 @@ export function iniciarEEUU(x) {
         // Asesores y administrador agregan el desglose para la cotización detallada (igual que en las de China).
         const conDetalle = x.ROL() === "asesor" || x.ROL() === "admin";
         const ref = await addDoc(collection(db, "proformas"), {
-          tipo: "eeuu", numero, fecha: serverTimestamp(), fecha_txt: hoy.toLocaleDateString("es-BO"), validez_dias: 7,
+          tipo: "eeuu", numero, fecha: serverTimestamp(), fecha_txt: hoy.toLocaleDateString("es-BO"), validez_dias: 3,
           asesor_uid: ME.uid, asesor_nombre: (PERFIL && PERFIL.nombre) || ME.email, asesor_tel: (PERFIL && PERFIL.telefono) || "", asesor_email: ME.email, asesor_rol: x.ROL(),
           cliente_nombre: cliente, cliente_doc: $("#eu-doc").value.trim(), cliente_tel: tel, nota: $("#eu-nota").value.trim(),
           vehiculo: { marca: v.marca || "", modelo: [v.modelo, v.version].filter(Boolean).join(" "), version: "", anio: v.anio || "", estado: v.estado || "",
