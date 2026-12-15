@@ -877,20 +877,23 @@ function ctCalculo() {
   const total = filas.reduce((a, f) => a + f.total, 0);
   return { U, filas, total, fleteU, logU, cigU, avisos, ocupa: hayCamion ? ocupa : null };
 }
-// Plan de pagos por contenedor: 1) el 100% del FOB al confirmar; 2) naviera (flete y seguro) y gastos en Iquique;
-// 3) transporte terrestre Iquique → Santa Cruz; 4) aduana, despachante, almacenaje y gestión al llegar a Bolivia.
+// Plan de pagos por contenedor: 1) 30% del FOB al confirmar; 2) 70% del FOB con los vehículos listos para embarcar;
+// 3) naviera (flete y seguro) y gastos en Iquique 20 días antes de llegar al puerto; 4) transporte terrestre al salir
+// de Iquique; 5) aduana, despachante, almacenaje y gestión al llegar a Bolivia.
 function ctPlan(c) {
   const sum = (k) => c.filas.reduce((a, f) => a + (Number(f[k]) || 0) * f.cant, 0);
   const sinAd = CT.g.conAduana === false, directo = CT.g.modo === "directo";
-  const p1 = Math.round(sum("fob")), p2 = Math.round(sum("flete") + sum("seguro") + sum("logistica")), p3 = Math.round(sum("cig"));
+  const fob = Math.round(sum("fob")), p1 = Math.round(fob * 0.3), p2 = fob - p1;
+  const p3 = Math.round(sum("flete") + sum("seguro") + sum("logistica")), p4 = Math.round(sum("cig"));
   return [
-    { t: "1.er pago — 100% del valor FOB (compra de los vehículos en China)", m: "Al confirmar la compra", monto: p1 },
-    { t: directo ? "2.º pago — Naviera (flete marítimo y seguro)" : "2.º pago — Naviera (flete marítimo y seguro) y gastos en Iquique",
-      m: "Antes de la llegada del contenedor al puerto de Iquique", monto: p2 },
-    { t: directo ? "3.er pago — Transporte terrestre del contenedor cerrado Iquique → Santa Cruz" : "3.er pago — Transporte terrestre Iquique → Santa Cruz",
-      m: "Al salir de Iquique hacia Bolivia", monto: p3 },
-    { t: sinAd ? "4.º pago — Gestión de importación y saldo" : "4.º pago — Aduana (GA, ICE, IVA), agencia despachante, almacenaje y gestión",
-      m: "Al llegar a Bolivia", monto: Math.round(c.total) - p1 - p2 - p3 },
+    { t: "1.er pago — 30% del valor FOB (reserva de los vehículos)", m: "Al confirmar la compra", monto: p1 },
+    { t: "2.º pago — 70% del valor FOB (saldo de la compra en China)", m: "Con los vehículos listos para embarcar en China", monto: p2 },
+    { t: directo ? "3.er pago — Naviera (flete marítimo y seguro)" : "3.er pago — Naviera (flete marítimo y seguro) y gastos en Iquique",
+      m: "20 días antes de la llegada al puerto de Iquique", monto: p3 },
+    { t: directo ? "4.º pago — Transporte terrestre del contenedor cerrado Iquique → Santa Cruz" : "4.º pago — Transporte terrestre Iquique → Santa Cruz",
+      m: "Al salir de Iquique hacia Bolivia", monto: p4 },
+    { t: sinAd ? "5.º pago — Gestión de importación y saldo" : "5.º pago — Aduana (GA, ICE, IVA), agencia despachante, almacenaje y gestión",
+      m: "Al llegar a Bolivia", monto: Math.round(c.total) - fob - p3 - p4 },
   ];
 }
 // Agencia despachante y almacenaje por vehículo, separados (para la liquidación de aduana). Se guardan
