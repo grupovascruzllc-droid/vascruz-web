@@ -877,7 +877,7 @@ function ctCalculo() {
   const total = filas.reduce((a, f) => a + f.total, 0);
   return { U, filas, total, fleteU, logU, cigU, avisos, ocupa: hayCamion ? ocupa : null };
 }
-// Plan de pagos por contenedor: 1) 50% del FOB al confirmar; 2) 50% del FOB con los vehículos listos para embarcar;
+// Plan de pagos por contenedor: 1) 50% del FOB al confirmar; 2) 50% del FOB con los números de chasis asignados;
 // 3) naviera (flete y seguro) y gastos en Iquique 20 días antes de llegar al puerto; 4) transporte terrestre al salir
 // de Iquique; 5) aduana, despachante, almacenaje y gestión al llegar a Bolivia.
 function ctPlan(c) {
@@ -887,7 +887,7 @@ function ctPlan(c) {
   const p3 = Math.round(sum("flete") + sum("seguro") + sum("logistica")), p4 = Math.round(sum("cig"));
   return [
     { t: "1.er pago — 50% del valor FOB (reserva de los vehículos)", m: "Al confirmar la compra", monto: p1 },
-    { t: "2.º pago — 50% del valor FOB (saldo de la compra en China)", m: "Con los vehículos listos para embarcar en China", monto: p2 },
+    { t: "2.º pago — 50% del valor FOB (saldo de la compra en China)", m: "Con los números de chasis asignados", monto: p2 },
     { t: directo ? "3.er pago — Naviera (flete marítimo y seguro)" : "3.er pago — Naviera (flete marítimo y seguro) y gastos en Iquique",
       m: "20 días antes de la llegada al puerto de Iquique", monto: p3 },
     { t: directo ? "4.º pago — Transporte terrestre del contenedor cerrado Iquique → Santa Cruz" : "4.º pago — Transporte terrestre Iquique → Santa Cruz",
